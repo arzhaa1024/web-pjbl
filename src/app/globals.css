@@ -1,66 +1,81 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-navy-950: #050914;
-  --color-navy-900: #0a1128;
-  --color-navy-800: #111b38;
-  --color-navy-700: #1a274d;
-  --color-gold-300: #f3d98b;
-  --color-gold-400: #e5c158;
-  --color-gold-500: #d4af37;
-  --color-gold-600: #b8860b;
+  --color-sky-brand: #0b74de;
+  --color-sky-light: #38bdf8;
+  --color-lime-brand: #d4ff4f;
+  --color-lime-hover: #c5f536;
+  --color-ink: #111318;
+  --color-surface: #f4f6f9;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background: radial-gradient(circle at 15% 10%, #132043 0%, #0a1128 45%, #050914 100%);
-  color: #f8fafc;
+  background-color: #ffffff;
+  color: #111318;
   min-height: 100vh;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Gold metallic text utility */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #fff1be 0%, #d4af37 45%, #f3d98b 75%, #b8860b 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Sky Blue Cloud-like Hero Gradient (inspired by Aeline SaaS aesthetic) */
+.hero-sky-bg {
+  background:
+    radial-gradient(ellipse 65% 40% at 20% 88%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 55% 38% at 80% 85%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 70% 30% at 50% 98%, rgba(224, 244, 255, 0.9) 0%, rgba(224, 244, 255, 0) 75%),
+    linear-gradient(180deg, #0763be 0%, #0d82e6 46%, #33aef8 82%, #7dd3fc 100%);
 }
 
-/* Glassmorphism Navy Card */
-.glass-card {
-  background: linear-gradient(145deg, rgba(17, 27, 56, 0.82), rgba(10, 17, 40, 0.92));
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.65);
+/* Crisp SaaS Bento Cards */
+.bento-card {
+  background: #ffffff;
+  border: 1px solid #e6ebf2;
+  box-shadow: 0 4px 24px -8px rgba(15, 23, 42, 0.06);
 }
 
-.glass-card-hover {
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+.bento-card-soft {
+  background: #f4f6f9;
+  border: 1px solid #e9eef5;
 }
 
-.glass-card-hover:hover {
-  border-color: rgba(212, 175, 55, 0.5);
-  box-shadow: 0 16px 48px -12px rgba(212, 175, 55, 0.16);
+.bento-card-lime {
+  background: #d4ff4f;
+  color: #111318;
 }
 
-/* Custom subtle scrollbar */
+.bento-card-dark {
+  background: #111318;
+  color: #ffffff;
+}
+
+.bento-card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.bento-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 14px 36px -12px rgba(11, 116, 222, 0.14);
+}
+
+/* Custom subtle light scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #060b19;
+  background: #f4f6f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.3);
+  background: #cbd5e1;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.55);
+  background: #94a3b8;
 }

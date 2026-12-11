@@ -44,17 +44,17 @@ export function SmartLinkBadge({ url, label, platform, subtitle }: SmartLinkBadg
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-all hover:-translate-y-0.5 hover:brightness-110 ${meta.badgeBg} ${meta.badgeText} ${meta.borderColor}`}
+      className={`group inline-flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-all hover:-translate-y-0.5 hover:shadow-md ${meta.badgeBg} ${meta.badgeText} ${meta.borderColor}`}
     >
       <PlatformIcon platform={meta.id} />
       <div className="flex flex-col text-left">
-        <span className="font-semibold text-white/95 line-clamp-1">{label}</span>
-        <span className="text-[10px] opacity-80">
+        <span className="font-bold text-[#111318] line-clamp-1">{label}</span>
+        <span className="text-[10px] font-semibold opacity-80">
           {meta.name}
           {subtitle ? ` • ${subtitle}` : ""}
         </span>
       </div>
-      <ExternalLink className="w-3.5 h-3.5 ml-1 opacity-60 group-hover:opacity-100 transition-opacity" />
+      <ExternalLink className="w-3.5 h-3.5 ml-1 opacity-55 group-hover:opacity-100 transition-opacity" />
     </a>
   );
 }

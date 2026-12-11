@@ -127,12 +127,10 @@ export default function DashboardPage() {
 
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  // Modals
   const [showCourseModal, setShowCourseModal] = useState(false);
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [showUserModal, setShowUserModal] = useState(false);
 
-  // Create Course form
   const [cCode, setCCode] = useState("");
   const [cName, setCName] = useState("");
   const [cSemester, setCSemester] = useState("Ganjil 2026/2027");
@@ -141,20 +139,17 @@ export default function DashboardPage() {
   const [cWeeks, setCWeeks] = useState(16);
   const [cDesc, setCDesc] = useState("");
 
-  // Create Project form
   const [pCourseId, setPCourseId] = useState("");
   const [pTitle, setPTitle] = useState("");
   const [pDesc, setPDesc] = useState("");
   const [pType, setPType] = useState<"INDIVIDU" | "KELOMPOK">("KELOMPOK");
   const [pMemberNims, setPMemberNims] = useState("");
 
-  // Attendance form
   const [aCourseId, setACourseId] = useState("");
   const [aWeek, setAWeek] = useState(1);
   const [aStatus, setAStatus] = useState<"HADIR" | "IZIN" | "SAKIT">("HADIR");
   const [aNotes, setANotes] = useState("");
 
-  // Admin Create User form
   const [uName, setUName] = useState("");
   const [uIdentifier, setUIdentifier] = useState("");
   const [uRole, setURole] = useState<"DOSEN" | "MAHASISWA" | "SUPER_ADMIN">("MAHASISWA");
@@ -375,16 +370,15 @@ export default function DashboardPage() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#D4AF37] border-t-transparent" />
-          <p className="text-xs font-medium text-slate-400">Memuat Dashboard PJBL...</p>
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#0B74DE] border-t-transparent" />
+          <p className="text-xs font-semibold text-slate-500">Memuat Dashboard PjBL...</p>
         </div>
       </div>
     );
   }
 
-  // Split pending invitations vs accepted projects for Mahasiswa
   const pendingInvites =
     user.role === "MAHASISWA"
       ? projects.filter((p) =>
@@ -400,20 +394,19 @@ export default function DashboardPage() {
       : projects;
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] pb-16 text-[#111318]">
       <Navbar user={user} />
 
-      {/* Toast Notification */}
       <AnimatePresence>
         {toast && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className={`fixed right-5 top-20 z-50 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-2xl backdrop-blur-xl ${
+            className={`fixed right-5 top-20 z-50 rounded-2xl border px-4 py-3 text-sm font-bold shadow-xl ${
               toast.type === "success"
-                ? "border-emerald-500/40 bg-emerald-950/90 text-emerald-200"
-                : "border-rose-500/40 bg-rose-950/90 text-rose-200"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-rose-200 bg-rose-50 text-rose-800"
             }`}
           >
             {toast.message}
@@ -422,54 +415,59 @@ export default function DashboardPage() {
       </AnimatePresence>
 
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
-        {/* Welcome Header + Primary CTA */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
-              Halo, <span className="text-gold-gradient">{user.fullName}</span>
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              {user.role === "MAHASISWA"
-                ? "Pantau proyek PjBL, isi logbook harian agar api streak tetap menyala, dan catat daftar hadir mingguan."
-                : user.role === "DOSEN"
-                  ? "Kelola mata kuliah PjBL, pantau progress tim mahasiswa, beri komentar logbook, dan rekap kehadiran."
-                  : "Panel kendali Super Admin untuk manajemen akun dosen, mahasiswa, mata kuliah, dan pemantauan kampus."}
-            </p>
-          </div>
+        {/* Welcome Hero Banner (Sky Blue SaaS Header) */}
+        <div className="hero-sky-bg rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-sky-900/10">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-widest text-[#D4FF4F]">
+                Dashboard {user.role === "SUPER_ADMIN" ? "Super Admin" : user.role === "DOSEN" ? "Dosen Pengampu" : "Mahasiswa"}
+              </div>
+              <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Halo, {user.fullName}
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-white/85 max-w-2xl">
+                {user.role === "MAHASISWA"
+                  ? "Pantau proyek PjBL, isi logbook harian agar api streak tetap menyala, dan catat daftar hadir mingguan."
+                  : user.role === "DOSEN"
+                    ? "Kelola mata kuliah PjBL, pantau progress tim mahasiswa, beri komentar logbook, dan rekap kehadiran."
+                    : "Panel kendali Super Admin untuk manajemen akun dosen, mahasiswa, mata kuliah, dan pemantauan kampus."}
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {user.role === "MAHASISWA" && (
-              <button
-                onClick={() => setShowProjectModal(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-4 py-2.5 text-sm font-extrabold text-[#050914] shadow-lg shadow-[#D4AF37]/20 hover:brightness-110 transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Daftar Judul PjBL
-              </button>
-            )}
-            {(user.role === "DOSEN" || user.role === "SUPER_ADMIN") && (
-              <button
-                onClick={() => setShowCourseModal(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-4 py-2.5 text-sm font-extrabold text-[#050914] shadow-lg shadow-[#D4AF37]/20 hover:brightness-110 transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Buat PjBL Mata Kuliah
-              </button>
-            )}
-            {user.role === "SUPER_ADMIN" && (
-              <button
-                onClick={() => setShowUserModal(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-4 py-2.5 text-sm font-bold text-[#F3D98B] hover:bg-[#D4AF37]/25 transition-all cursor-pointer"
-              >
-                <UserPlus className="w-4 h-4" />
-                Tambah Akun
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {user.role === "MAHASISWA" && (
+                <button
+                  onClick={() => setShowProjectModal(true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#D4FF4F] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-md hover:bg-[#c5f536] transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Daftar Judul PjBL
+                </button>
+              )}
+              {(user.role === "DOSEN" || user.role === "SUPER_ADMIN") && (
+                <button
+                  onClick={() => setShowCourseModal(true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#D4FF4F] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-md hover:bg-[#c5f536] transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Buat PjBL Mata Kuliah
+                </button>
+              )}
+              {user.role === "SUPER_ADMIN" && (
+                <button
+                  onClick={() => setShowUserModal(true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-slate-800 transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  Tambah Akun
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+        {/* Navigation Pill Tabs */}
+        <div className="flex flex-wrap items-center gap-2">
           {[
             { id: "OVERVIEW", label: "Ringkasan & Proyek", icon: FolderKanban },
             { id: "COURSES", label: "Mata Kuliah PjBL", icon: BookOpen },
@@ -484,10 +482,10 @@ export default function DashboardPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-[#D4AF37]/20 text-[#F3D98B] border border-[#D4AF37]/45"
-                    : "text-slate-400 hover:bg-white/5 hover:text-white border border-transparent"
+                    ? "bg-[#111318] text-white shadow-sm"
+                    : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-[#111318]"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -500,60 +498,56 @@ export default function DashboardPage() {
         {/* TAB 1: OVERVIEW & PROJECTS */}
         {activeTab === "OVERVIEW" && (
           <div className="space-y-6">
-            {/* Super Admin Stats */}
             {user.role === "SUPER_ADMIN" && adminStats && (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {[
-                  { label: "Total Dosen", val: adminStats.totalDosen, color: "text-[#F3D98B]" },
-                  { label: "Total Mahasiswa", val: adminStats.totalMahasiswa, color: "text-sky-300" },
-                  { label: "Mata Kuliah", val: adminStats.totalCourses, color: "text-emerald-300" },
-                  { label: "Proyek PjBL", val: adminStats.totalProjects, color: "text-indigo-300" },
-                  { label: "Total Logbook", val: adminStats.totalLogbooks, color: "text-amber-300" },
-                  { label: "Catatan Hadir", val: adminStats.totalAttendances, color: "text-rose-300" },
+                  { label: "Total Dosen", val: adminStats.totalDosen, cls: "bg-white border-slate-200" },
+                  { label: "Total Mahasiswa", val: adminStats.totalMahasiswa, cls: "bg-sky-50 border-sky-200" },
+                  { label: "Mata Kuliah", val: adminStats.totalCourses, cls: "bg-white border-slate-200" },
+                  { label: "Proyek PjBL", val: adminStats.totalProjects, cls: "bg-[#D4FF4F] border-[#c5f536]" },
+                  { label: "Total Logbook", val: adminStats.totalLogbooks, cls: "bg-white border-slate-200" },
+                  { label: "Catatan Hadir", val: adminStats.totalAttendances, cls: "bg-[#111318] text-white border-[#111318]" },
                 ].map((s) => (
-                  <div key={s.label} className="glass-card rounded-2xl p-4">
-                    <div className="text-xs text-slate-400">{s.label}</div>
-                    <div className={`mt-1 text-2xl font-extrabold ${s.color}`}>{s.val}</div>
+                  <div key={s.label} className={`rounded-2xl border p-4 ${s.cls}`}>
+                    <div className="text-xs font-semibold opacity-70">{s.label}</div>
+                    <div className="mt-1 text-2xl font-extrabold">{s.val}</div>
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Mahasiswa Streak Flame Hero Card */}
             {user.role === "MAHASISWA" && user.streakStatus && (
               <StreakFlame status={user.streakStatus} longestStreak={user.longestStreak} />
             )}
 
-            {/* Pending Team Invitations for Mahasiswa */}
             {pendingInvites.length > 0 && (
-              <div className="rounded-2xl border border-[#D4AF37]/45 bg-[#D4AF37]/10 p-5 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#F3D98B]">
-                  <Sparkles className="w-4 h-4" />
+              <div className="rounded-3xl border border-[#c5f536] bg-[#D4FF4F]/40 p-5 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-extrabold text-[#111318]">
+                  <Sparkles className="w-4 h-4 text-[#0B74DE]" />
                   Undangan Kelompok PjBL Masuk ({pendingInvites.length})
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {pendingInvites.map((inv) => (
                     <div
                       key={inv.id}
-                      className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#0A1128]/90 p-4 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
                     >
                       <div>
-                        <div className="text-sm font-bold text-white">{inv.title}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">
-                          {inv.course.code} • Diundang oleh Ketua:{" "}
-                          <span className="text-[#F3D98B]">{inv.leader.fullName}</span>
+                        <div className="text-sm font-extrabold text-[#111318]">{inv.title}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">
+                          {inv.course.code} • Ketua: <strong className="text-[#0B74DE]">{inv.leader.fullName}</strong>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleRespondInvite(inv.id, "ACCEPT")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#111318] px-3.5 py-1.5 text-xs font-bold text-[#D4FF4F] hover:bg-slate-800 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" /> Terima
                         </button>
                         <button
                           onClick={() => handleRespondInvite(inv.id, "REJECT")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 border border-rose-500/30 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-3.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" /> Tolak
                         </button>
@@ -564,24 +558,21 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Main Grid: Projects (Left 8 cols) + Streak Leaderboard (Right 4 cols) */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="lg:col-span-8 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-                    <FolderKanban className="w-5 h-5 text-[#D4AF37]" />
-                    {user.role === "MAHASISWA"
-                      ? "Proyek PjBL Saya"
-                      : "Monitoring Proyek Mahasiswa"}
+                  <h2 className="text-lg font-extrabold text-[#111318] flex items-center gap-2">
+                    <FolderKanban className="w-5 h-5 text-[#0B74DE]" />
+                    {user.role === "MAHASISWA" ? "Proyek PjBL Saya" : "Monitoring Proyek Mahasiswa"}
                   </h2>
-                  <span className="text-xs text-slate-400">{activeProjects.length} proyek</span>
+                  <span className="text-xs font-bold text-slate-500">{activeProjects.length} proyek</span>
                 </div>
 
                 {activeProjects.length === 0 ? (
-                  <div className="glass-card rounded-2xl p-8 text-center">
-                    <FolderKanban className="mx-auto w-10 h-10 text-slate-500" />
-                    <h3 className="mt-3 text-base font-bold text-white">Belum Ada Proyek PjBL</h3>
-                    <p className="mt-1 text-xs text-slate-400">
+                  <div className="bento-card rounded-3xl p-10 text-center">
+                    <FolderKanban className="mx-auto w-10 h-10 text-slate-300" />
+                    <h3 className="mt-3 text-base font-extrabold text-[#111318]">Belum Ada Proyek PjBL</h3>
+                    <p className="mt-1 text-xs text-slate-500">
                       {user.role === "MAHASISWA"
                         ? 'Klik "Daftar Judul PjBL" untuk mulai proyek individu atau kelompok.'
                         : "Belum ada mahasiswa yang mendaftarkan proyek pada mata kuliah Anda."}
@@ -595,50 +586,50 @@ export default function DashboardPage() {
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.05 }}
-                        className="glass-card glass-card-hover rounded-2xl p-5"
+                        className="bento-card bento-card-hover rounded-3xl p-5"
                       >
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                           <div className="space-y-1.5">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-md bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-2 py-0.5 text-[11px] font-bold text-[#F3D98B]">
+                              <span className="rounded-full bg-sky-50 border border-sky-200 px-3 py-0.5 text-[11px] font-bold text-[#0B74DE]">
                                 {proj.course.code} — {proj.course.name}
                               </span>
-                              <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-300">
+                              <span className="rounded-full bg-[#F4F6F9] border border-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
                                 {proj.type === "KELOMPOK" ? "Kelompok" : "Individu"}
                               </span>
                             </div>
-                            <h3 className="text-lg font-extrabold text-white">{proj.title}</h3>
-                            <p className="text-xs text-slate-400 line-clamp-2">{proj.description}</p>
+                            <h3 className="text-lg font-extrabold text-[#111318]">{proj.title}</h3>
+                            <p className="text-xs text-slate-500 line-clamp-2">{proj.description}</p>
                           </div>
 
                           <Link
                             href={`/projects/${proj.id}`}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-3.5 py-2 text-xs font-extrabold text-[#050914] hover:brightness-110 transition-all"
+                            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#111318] pl-4 pr-2.5 py-2 text-xs font-extrabold text-white hover:bg-[#0B74DE] transition-colors"
                           >
                             Buka Logbook
-                            <ArrowUpRight className="w-4 h-4" />
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D4FF4F] text-[#111318]">
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </span>
                           </Link>
                         </div>
 
-                        {/* Progress Bar */}
                         <div className="mt-4">
                           <div className="mb-1.5 flex items-center justify-between text-xs">
-                            <span className="text-slate-400">Progress Proyek</span>
-                            <span className="font-bold text-[#F3D98B]">{proj.progressPercent}%</span>
+                            <span className="font-semibold text-slate-500">Progress Proyek</span>
+                            <span className="font-extrabold text-[#0B74DE]">{proj.progressPercent}%</span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F4F6F9]">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#F3D98B] transition-all duration-500"
+                              className="h-full rounded-full bg-gradient-to-r from-[#0B74DE] to-[#38BDF8] transition-all duration-500"
                               style={{ width: `${proj.progressPercent}%` }}
                             />
                           </div>
                         </div>
 
-                        {/* Footer Meta */}
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-slate-400">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
                           <div className="flex items-center gap-3">
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="w-3.5 h-3.5 text-sky-400" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                              <Users className="w-3.5 h-3.5 text-[#0B74DE]" />
                               {proj.members.filter((m) => m.status === "ACCEPTED").length} anggota
                             </span>
                             <span>•</span>
@@ -654,48 +645,50 @@ export default function DashboardPage() {
 
               {/* Streak Leaderboard */}
               <div className="lg:col-span-4 space-y-4">
-                <div className="glass-card rounded-2xl p-5">
+                <div className="bento-card rounded-3xl p-5">
                   <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-base font-extrabold text-white flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-[#D4AF37]" />
+                    <h2 className="text-base font-extrabold text-[#111318] flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-[#0B74DE]" />
                       Top Streak Logbook
                     </h2>
-                    <span className="text-[11px] text-amber-300 font-semibold">Harian</span>
+                    <span className="rounded-full bg-[#D4FF4F] px-2.5 py-0.5 text-[10px] font-extrabold text-[#111318]">
+                      HARIAN
+                    </span>
                   </div>
 
                   {leaderboard.length === 0 ? (
-                    <p className="text-xs text-slate-400">Belum ada data streak mahasiswa.</p>
+                    <p className="text-xs text-slate-500">Belum ada data streak mahasiswa.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {leaderboard.slice(0, 7).map((item, i) => (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5"
+                          className="flex items-center justify-between rounded-2xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                                 i === 0
-                                  ? "bg-[#D4AF37] text-[#050914]"
+                                  ? "bg-[#D4FF4F] text-[#111318]"
                                   : i === 1
-                                    ? "bg-slate-300 text-[#050914]"
+                                    ? "bg-[#111318] text-white"
                                     : i === 2
-                                      ? "bg-amber-700 text-white"
-                                      : "bg-white/10 text-slate-300"
+                                      ? "bg-[#0B74DE] text-white"
+                                      : "bg-slate-200 text-slate-700"
                               }`}
                             >
                               {i + 1}
                             </span>
                             <div className="min-w-0">
-                              <div className="truncate text-xs font-bold text-white">
+                              <div className="truncate text-xs font-bold text-[#111318]">
                                 {item.fullName}
                               </div>
-                              <div className="text-[10px] text-slate-400">
+                              <div className="text-[10px] text-slate-500">
                                 {item.identifier} • {item._count.logbooks} logbook
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 shrink-0 text-amber-400 font-extrabold text-xs">
+                          <div className="flex items-center gap-1 shrink-0 text-orange-500 font-extrabold text-xs">
                             <Flame className="w-4 h-4 fill-current" />
                             {item.streakStatus.activeStreak}
                           </div>
@@ -713,28 +706,30 @@ export default function DashboardPage() {
         {activeTab === "COURSES" && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (
-              <div key={c.id} className="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+              <div key={c.id} className="bento-card bento-card-hover rounded-3xl p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-2.5 py-1 text-xs font-bold text-[#F3D98B]">
+                    <span className="rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs font-bold text-[#0B74DE]">
                       {c.code}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-400">{c.semester}</span>
+                    <span className="text-[11px] font-bold text-slate-400">{c.semester}</span>
                   </div>
-                  <h3 className="mt-3 text-lg font-extrabold text-white">{c.name}</h3>
-                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">{c.description}</p>
+                  <h3 className="mt-3 text-lg font-extrabold text-[#111318]">{c.name}</h3>
+                  <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">{c.description}</p>
                 </div>
 
-                <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Clock className="w-3.5 h-3.5 text-[#0B74DE]" />
                     <span>
                       Setiap {c.scheduleDay}, {c.scheduleTime} ({c.totalWeeks} minggu)
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-400">
+                  <div className="flex items-center justify-between text-slate-500">
                     <span>Dosen: {c.dosen.fullName}</span>
-                    <span className="font-semibold text-sky-300">{c._count.projects} proyek</span>
+                    <span className="rounded-full bg-[#D4FF4F] px-2.5 py-0.5 font-extrabold text-[#111318]">
+                      {c._count.projects} proyek
+                    </span>
                   </div>
                 </div>
               </div>
@@ -747,23 +742,23 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {user.role === "MAHASISWA" && (
               <div className="lg:col-span-5">
-                <div className="glass-card rounded-2xl p-6">
-                  <h2 className="text-lg font-extrabold text-white mb-1">
+                <div className="bento-card rounded-3xl p-6">
+                  <h2 className="text-lg font-extrabold text-[#111318] mb-1">
                     Isi Daftar Hadir Mingguan
                   </h2>
-                  <p className="text-xs text-slate-400 mb-5">
+                  <p className="text-xs text-slate-500 mb-5">
                     Catat kehadiranmu sesuai jadwal mata kuliah PjBL setiap minggunya.
                   </p>
                   <form onSubmit={handleSubmitAttendance} className="space-y-4">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
                         Mata Kuliah PjBL
                       </label>
                       <select
                         value={aCourseId}
                         onChange={(e) => setACourseId(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
                       >
                         {courses.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -775,13 +770,13 @@ export default function DashboardPage() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
                           Pertemuan Minggu Ke-
                         </label>
                         <select
                           value={aWeek}
                           onChange={(e) => setAWeek(Number(e.target.value))}
-                          className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                         >
                           {Array.from({ length: 16 }, (_, i) => i + 1).map((w) => (
                             <option key={w} value={w}>
@@ -792,13 +787,13 @@ export default function DashboardPage() {
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
                           Status Kehadiran
                         </label>
                         <select
                           value={aStatus}
                           onChange={(e) => setAStatus(e.target.value as "HADIR" | "IZIN" | "SAKIT")}
-                          className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                         >
                           <option value="HADIR">Hadir</option>
                           <option value="IZIN">Izin</option>
@@ -808,7 +803,7 @@ export default function DashboardPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
                         Catatan Kegiatan Pertemuan (Opsional)
                       </label>
                       <textarea
@@ -816,13 +811,13 @@ export default function DashboardPage() {
                         value={aNotes}
                         onChange={(e) => setANotes(e.target.value)}
                         placeholder="Contoh: Presentasi desain Figma dan pembagian task backend..."
-                        className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none"
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none"
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] hover:brightness-110 transition-all cursor-pointer"
+                      className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] transition-all cursor-pointer"
                     >
                       Simpan Daftar Hadir
                     </button>
@@ -832,20 +827,20 @@ export default function DashboardPage() {
             )}
 
             <div className={user.role === "MAHASISWA" ? "lg:col-span-7" : "lg:col-span-12"}>
-              <div className="glass-card rounded-2xl p-6">
+              <div className="bento-card rounded-3xl p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-extrabold text-white">
+                    <h2 className="text-lg font-extrabold text-[#111318]">
                       {user.role === "MAHASISWA"
                         ? "Riwayat Kehadiran Saya"
                         : "Rekap Daftar Hadir Mahasiswa"}
                     </h2>
-                    <p className="text-xs text-slate-400">Total {attendances.length} catatan kehadiran</p>
+                    <p className="text-xs text-slate-500">Total {attendances.length} catatan kehadiran</p>
                   </div>
                   {attendances.length > 0 && (
                     <button
                       onClick={exportAttendanceCSV}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-2 text-xs font-bold text-[#F3D98B] hover:bg-[#D4AF37]/20 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-bold text-[#D4FF4F] hover:bg-slate-800 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" /> Export CSV
                     </button>
@@ -853,14 +848,14 @@ export default function DashboardPage() {
                 </div>
 
                 {attendances.length === 0 ? (
-                  <p className="text-xs text-slate-400 py-6 text-center">
+                  <p className="text-xs text-slate-500 py-6 text-center">
                     Belum ada catatan daftar hadir.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/10 text-slate-400">
+                        <tr className="border-b border-slate-200 text-slate-500">
                           <th className="py-2.5 pr-3">Minggu</th>
                           <th className="py-2.5 pr-3">Mata Kuliah</th>
                           {user.role !== "MAHASISWA" && <th className="py-2.5 pr-3">Mahasiswa</th>}
@@ -869,17 +864,17 @@ export default function DashboardPage() {
                           <th className="py-2.5">Tanggal</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5">
+                      <tbody className="divide-y divide-slate-100">
                         {attendances.map((a) => (
-                          <tr key={a.id} className="hover:bg-white/[0.02]">
-                            <td className="py-3 pr-3 font-bold text-[#F3D98B]">
+                          <tr key={a.id} className="hover:bg-slate-50">
+                            <td className="py-3 pr-3 font-extrabold text-[#0B74DE]">
                               Minggu {a.weekNumber}
                             </td>
-                            <td className="py-3 pr-3 font-medium text-white">
+                            <td className="py-3 pr-3 font-bold text-[#111318]">
                               {a.course.code} — {a.course.name}
                             </td>
                             {user.role !== "MAHASISWA" && (
-                              <td className="py-3 pr-3 text-slate-300">
+                              <td className="py-3 pr-3 text-slate-600">
                                 {a.student.fullName} ({a.student.identifier})
                               </td>
                             )}
@@ -887,19 +882,19 @@ export default function DashboardPage() {
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                   a.status === "HADIR"
-                                    ? "bg-emerald-500/20 text-emerald-300"
+                                    ? "bg-emerald-50 text-emerald-700"
                                     : a.status === "IZIN"
-                                      ? "bg-amber-500/20 text-amber-300"
-                                      : "bg-rose-500/20 text-rose-300"
+                                      ? "bg-amber-50 text-amber-700"
+                                      : "bg-rose-50 text-rose-700"
                                 }`}
                               >
                                 {a.status}
                               </span>
                             </td>
-                            <td className="py-3 pr-3 text-slate-400 max-w-xs truncate">
+                            <td className="py-3 pr-3 text-slate-500 max-w-xs truncate">
                               {a.notes || "-"}
                             </td>
-                            <td className="py-3 text-slate-400">{formatDateId(a.checkedInAt)}</td>
+                            <td className="py-3 text-slate-500">{formatDateId(a.checkedInAt)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -913,12 +908,12 @@ export default function DashboardPage() {
 
         {/* TAB 4: SUPER ADMIN USER MANAGEMENT */}
         {activeTab === "USERS" && user.role === "SUPER_ADMIN" && (
-          <div className="glass-card rounded-2xl p-6">
+          <div className="bento-card rounded-3xl p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-white">Manajemen Akun Kampus</h2>
+              <h2 className="text-lg font-extrabold text-[#111318]">Manajemen Akun Kampus</h2>
               <button
                 onClick={() => setShowUserModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-3.5 py-2 text-xs font-extrabold text-[#050914] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#D4FF4F] px-4 py-2 text-xs font-extrabold text-[#111318] cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" /> Tambah Akun
               </button>
@@ -926,7 +921,7 @@ export default function DashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400">
+                  <tr className="border-b border-slate-200 text-slate-500">
                     <th className="py-2.5 pr-3">Nama Lengkap</th>
                     <th className="py-2.5 pr-3">NIP / NIM / ID</th>
                     <th className="py-2.5 pr-3">Role</th>
@@ -935,33 +930,33 @@ export default function DashboardPage() {
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-slate-100">
                   {adminUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3 pr-3 font-bold text-white">{u.fullName}</td>
-                      <td className="py-3 pr-3 text-slate-300 font-mono">{u.identifier}</td>
+                    <tr key={u.id} className="hover:bg-slate-50">
+                      <td className="py-3 pr-3 font-bold text-[#111318]">{u.fullName}</td>
+                      <td className="py-3 pr-3 text-slate-600 font-mono">{u.identifier}</td>
                       <td className="py-3 pr-3">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                             u.role === "SUPER_ADMIN"
-                              ? "bg-rose-500/20 text-rose-200"
+                              ? "bg-rose-50 text-rose-700"
                               : u.role === "DOSEN"
-                                ? "bg-[#D4AF37]/20 text-[#F3D98B]"
-                                : "bg-sky-500/20 text-sky-200"
+                                ? "bg-[#D4FF4F] text-[#111318]"
+                                : "bg-sky-50 text-[#0B74DE]"
                           }`}
                         >
                           {u.role}
                         </span>
                       </td>
-                      <td className="py-3 pr-3 text-slate-400">{u.department || "-"}</td>
-                      <td className="py-3 pr-3 text-amber-300 font-bold">
+                      <td className="py-3 pr-3 text-slate-500">{u.department || "-"}</td>
+                      <td className="py-3 pr-3 text-orange-600 font-extrabold">
                         {u.role === "MAHASISWA" ? `${u.currentStreak} hari` : "-"}
                       </td>
                       <td className="py-3 text-right">
                         {u.id !== user.id && (
                           <button
                             onClick={() => handleDeleteUser(u.id, u.fullName)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1 text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-rose-700 hover:bg-rose-100 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" /> Hapus
                           </button>
@@ -976,26 +971,26 @@ export default function DashboardPage() {
         )}
       </main>
 
-      {/* MODAL: CREATE COURSE (DOSEN / SUPER ADMIN) */}
+      {/* MODAL: CREATE COURSE */}
       <AnimatePresence>
         {showCourseModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/50 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="glass-card w-full max-w-lg rounded-3xl p-6"
+              className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-extrabold text-white">Buat PjBL Mata Kuliah Baru</h3>
+                <h3 className="text-lg font-extrabold text-[#111318]">Buat PjBL Mata Kuliah Baru</h3>
                 <button
                   onClick={() => setShowCourseModal(false)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="text-slate-400 hover:text-[#111318] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1003,91 +998,82 @@ export default function DashboardPage() {
               <form onSubmit={handleCreateCourse} className="space-y-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-300">Kode MK</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Kode MK</label>
                     <input
                       required
                       value={cCode}
                       onChange={(e) => setCCode(e.target.value)}
                       placeholder="IF-401"
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-300">Semester</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Semester</label>
                     <input
                       required
                       value={cSemester}
                       onChange={(e) => setCSemester(e.target.value)}
-                      placeholder="Ganjil 2026/2027"
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
-                    Nama Mata Kuliah PjBL
-                  </label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Nama Mata Kuliah PjBL</label>
                   <input
                     required
                     value={cName}
                     onChange={(e) => setCName(e.target.value)}
                     placeholder="Pemrograman Web Lanjut"
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-300">Hari</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Hari</label>
                     <select
                       value={cDay}
                       onChange={(e) => setCDay(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
                     >
                       {["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"].map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
+                        <option key={d} value={d}>{d}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-300">Jam</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Jam</label>
                     <input
                       required
                       value={cTime}
                       onChange={(e) => setCTime(e.target.value)}
-                      placeholder="08:00 - 10:30"
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-300">Minggu</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Minggu</label>
                     <input
                       type="number"
                       min={4}
                       max={20}
                       value={cWeeks}
                       onChange={(e) => setCWeeks(Number(e.target.value))}
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
-                    Deskripsi & Capaian PjBL
-                  </label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Deskripsi &amp; Capaian PjBL</label>
                   <textarea
                     required
                     rows={3}
                     value={cDesc}
                     onChange={(e) => setCDesc(e.target.value)}
-                    placeholder="Jelaskan ketentuan proyek, deliverables (Drive/Figma/Colab/GitHub), dll."
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] hover:brightness-110 cursor-pointer"
+                  className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] cursor-pointer"
                 >
                   Simpan Mata Kuliah PjBL
                 </button>
@@ -1097,40 +1083,38 @@ export default function DashboardPage() {
         )}
       </AnimatePresence>
 
-      {/* MODAL: REGISTER PROJECT (MAHASISWA) */}
+      {/* MODAL: REGISTER PROJECT */}
       <AnimatePresence>
         {showProjectModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/50 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="glass-card w-full max-w-lg rounded-3xl p-6"
+              className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-extrabold text-white">Daftarkan Judul Proyek PjBL</h3>
+                <h3 className="text-lg font-extrabold text-[#111318]">Daftarkan Judul Proyek PjBL</h3>
                 <button
                   onClick={() => setShowProjectModal(false)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="text-slate-400 hover:text-[#111318] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <form onSubmit={handleCreateProject} className="space-y-3.5">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
-                    Pilih Mata Kuliah PjBL
-                  </label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Pilih Mata Kuliah PjBL</label>
                   <select
                     required
                     value={pCourseId}
                     onChange={(e) => setPCourseId(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   >
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1146,10 +1130,10 @@ export default function DashboardPage() {
                       key={t}
                       type="button"
                       onClick={() => setPType(t)}
-                      className={`rounded-xl border py-2.5 text-xs font-bold cursor-pointer ${
+                      className={`rounded-2xl border py-2.5 text-xs font-bold cursor-pointer ${
                         pType === t
-                          ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3D98B]"
-                          : "border-white/10 bg-white/5 text-slate-400"
+                          ? "border-[#0B74DE] bg-sky-50 text-[#0B74DE]"
+                          : "border-slate-200 bg-white text-slate-500"
                       }`}
                     >
                       {t === "KELOMPOK" ? "Proyek Kelompok" : "Proyek Individu"}
@@ -1158,52 +1142,44 @@ export default function DashboardPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
-                    Judul Proyek PjBL
-                  </label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Judul Proyek PjBL</label>
                   <input
                     required
                     value={pTitle}
                     onChange={(e) => setPTitle(e.target.value)}
                     placeholder="Contoh: Aplikasi Smart Parking Kampus Berbasis IoT"
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
-                    Deskripsi Singkat Proyek
-                  </label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Deskripsi Singkat Proyek</label>
                   <textarea
                     required
                     rows={3}
                     value={pDesc}
                     onChange={(e) => setPDesc(e.target.value)}
-                    placeholder="Jelaskan masalah yang diselesaikan, fitur utama, dan teknologi yang dipakai..."
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
 
                 {pType === "KELOMPOK" && (
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-300">
-                      Undang Anggota via NIM (pisahkan dengan koma, opsional)
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
+                      Undang Anggota via NIM (pisahkan koma, opsional)
                     </label>
                     <input
                       value={pMemberNims}
                       onChange={(e) => setPMemberNims(e.target.value)}
                       placeholder="Contoh: 220101002, 220101003"
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                     />
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      Kamu otomatis menjadi Ketua Kelompok dan tetap bisa mengundang anggota lain nanti.
-                    </p>
                   </div>
                 )}
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] hover:brightness-110 cursor-pointer"
+                  className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] cursor-pointer"
                 >
                   Daftarkan Proyek Sekarang
                 </button>
@@ -1220,30 +1196,30 @@ export default function DashboardPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/50 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="glass-card w-full max-w-md rounded-3xl p-6"
+              className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-extrabold text-white">Tambah Akun Baru</h3>
+                <h3 className="text-lg font-extrabold text-[#111318]">Tambah Akun Baru</h3>
                 <button
                   onClick={() => setShowUserModal(false)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="text-slate-400 hover:text-[#111318] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <form onSubmit={handleAdminCreateUser} className="space-y-3.5">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">Role</label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Role</label>
                   <select
                     value={uRole}
                     onChange={(e) => setURole(e.target.value as "DOSEN" | "MAHASISWA" | "SUPER_ADMIN")}
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   >
                     <option value="MAHASISWA">Mahasiswa</option>
                     <option value="DOSEN">Dosen</option>
@@ -1251,44 +1227,44 @@ export default function DashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">Nama Lengkap</label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Nama Lengkap</label>
                   <input
                     required
                     value={uName}
                     onChange={(e) => setUName(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">NIP / NIM / ID</label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">NIP / NIM / ID</label>
                   <input
                     required
                     value={uIdentifier}
                     onChange={(e) => setUIdentifier(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">Program Studi</label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Program Studi</label>
                   <input
                     value={uDept}
                     onChange={(e) => setUDept(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">Password</label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Password</label>
                   <input
                     required
                     type="password"
                     value={uPass}
                     onChange={(e) => setUPass(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] cursor-pointer"
+                  className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] cursor-pointer"
                 >
                   Buat Akun
                 </button>

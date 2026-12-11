@@ -1,28 +1,24 @@
 <div align="center">
 
-<img src="./public/images/pjbl-logo.jpg" alt="PJBL — Project-Based Learning" width="760" style="border-radius: 16px;" />
-
-# PJBL Campus — Project-Based Learning Monitoring & Logbook
+# PjBL.id — Smart Project-Based Learning Monitoring & Logbook
 
 **Platform web modern berbasis kampus untuk menggantikan logbook spreadsheet manual dalam perkuliahan *Project-Based Learning (PjBL)*.**
 
-[![Next.js](https://img.shields.io/badge/Next.js-15_App_Router-0A1128?style=for-the-badge&logo=nextdotjs&logoColor=D4AF37)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-0A1128?style=for-the-badge&logo=typescript&logoColor=D4AF37)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0A1128?style=for-the-badge&logo=tailwindcss&logoColor=D4AF37)](https://tailwindcss.com/)
-[![MySQL](https://img.shields.io/badge/MySQL-Prisma_ORM-0A1128?style=for-the-badge&logo=mysql&logoColor=D4AF37)](https://www.mysql.com/)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-Animations-0A1128?style=for-the-badge&logo=framer&logoColor=D4AF37)](https://www.framer.com/motion/)
-
-*Innovation • Collaboration • Creativity*
+[![Next.js](https://img.shields.io/badge/Next.js-15_App_Router-0B74DE?style=for-the-badge&logo=nextdotjs&logoColor=D4FF4F)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-0B74DE?style=for-the-badge&logo=typescript&logoColor=D4FF4F)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0B74DE?style=for-the-badge&logo=tailwindcss&logoColor=D4FF4F)](https://tailwindcss.com/)
+[![MySQL](https://img.shields.io/badge/MySQL-Prisma_ORM-111318?style=for-the-badge&logo=mysql&logoColor=D4FF4F)](https://www.mysql.com/)
+[![Framer Motion](https://img.shields.io/badge/Framer_Motion-Animations-111318?style=for-the-badge&logo=framer&logoColor=D4FF4F)](https://www.framer.com/motion/)
 
 </div>
 
 ---
 
-## Mengapa PJBL Campus?
+## Mengapa PjBL.id?
 
 Dalam kelas perkuliahan berbasis proyek (*Project-Based Learning*), mahasiswa sering kesulitan karena harus mengisi logbook di spreadsheet terpisah, mengunggah file ke Google Drive lalu menyalin link secara manual, hingga menempelkan banyak link seperti **Figma, Google Colab, GitHub, Canva, Notion, YouTube**, dan lainnya di tempat yang tercecer.
 
-**PJBL Campus** menyatukan seluruh alur kerja tersebut dalam satu platform **Navy & Gold** yang elegan, responsif di HP maupun laptop, serta siap digunakan di lingkungan kampus.
+**PjBL.id** menyatukan seluruh alur kerja tersebut dalam antarmuka SaaS modern (*Sky Blue + Crisp White + Electric Lime Bento Grid*) yang responsif di HP maupun laptop, serta siap digunakan di lingkungan kampus.
 
 ---
 
@@ -76,57 +72,26 @@ Setelah menjalankan `npm run db:seed`, akun berikut siap digunakan (atau klik to
 
 ## Panduan Instalasi Lokal
 
-### 1. Clone Repository & Install Dependensi
 ```bash
 git clone https://github.com/arzhaa1024/web-pjbl.git
 cd web-pjbl
 npm install
-```
-
-### 2. Konfigurasi Environment (`.env`)
-Salin `.env.example` menjadi `.env`, lalu isi `DATABASE_URL` MySQL Anda:
-```env
-DATABASE_URL="mysql://root:@localhost:3306/web_pjbl"
-JWT_SECRET="ganti-dengan-secret-key-acak-minimal-32-karakter"
-```
-
-### 3. Migrasi Skema MySQL & Seed Data Demo
-```bash
+cp .env.example .env
+# Isi DATABASE_URL MySQL di .env
 npm run db:generate
 npm run db:push
 npm run db:seed
-```
-
-### 4. Jalankan Aplikasi
-```bash
 npm run dev
 ```
-Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
 
 ---
 
 ## Panduan Deploy Hosting Gratis (Vercel + TiDB Cloud / Aiven MySQL)
 
-Platform ini dirancang 100% siap deploy **gratis** tanpa kartu kredit:
-
-1. **Siapkan Database MySQL Cloud Gratis**:
-   - Buat cluster gratis di **[TiDB Cloud Serverless](https://tidbcloud.com/)** *(MySQL-compatible, gratis selamanya)* atau **[Aiven for MySQL](https://aiven.io/)**.
-   - Salin connection string MySQL (`mysql://user:password@host:port/database?sslaccept=strict`).
-2. **Deploy ke Vercel**:
-   - Buka **[Vercel](https://vercel.com/)** → **Add New Project** → pilih repo `arzhaa1024/web-pjbl`.
-   - Tambahkan **Environment Variables**:
-     - `DATABASE_URL`: *(connection string MySQL cloud Anda)*
-     - `JWT_SECRET`: *(string acak rahasia 32+ karakter)*
-   - Klik **Deploy**! Script `npm run build` otomatis menjalankan `prisma generate && next build`.
-3. **Push Skema & Akun Demo ke Database Cloud**:
-   Dari terminal lokal (dengan `DATABASE_URL` mengarah ke database cloud):
+1. **Siapkan Database MySQL Cloud Gratis**: Buat cluster gratis di **[TiDB Cloud Serverless](https://tidbcloud.com/)** atau **[Aiven for MySQL](https://aiven.io/)**, lalu salin `DATABASE_URL`.
+2. **Deploy ke Vercel**: Buka **[Vercel](https://vercel.com/)** → **Add New Project** → pilih repo `arzhaa1024/web-pjbl` → tambahkan Environment Variables `DATABASE_URL` dan `JWT_SECRET` → klik **Deploy**.
+3. **Push Skema & Data Demo**:
    ```bash
    npx prisma db push
    npm run db:seed
    ```
-
----
-
-<div align="center">
-  Dibuat untuk memajukan ekosistem <b>Project-Based Learning</b> di perguruan tinggi.
-</div>

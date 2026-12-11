@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PJBL Campus — Project-Based Learning Monitoring & Logbook",
+  title: "PJBL Campus — Smart Project-Based Learning Monitoring",
   description:
-    "Platform digital pemantauan Project-Based Learning (PjBL) kampus dengan Logbook harian, Smart Link Resource Vault, absensi mingguan, dan Streak Api motivasi.",
+    "Platform modern pemantauan Project-Based Learning (PjBL) kampus dengan Logbook harian, Smart Link Resource Vault, absensi mingguan, dan Streak Api motivasi.",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
       </head>
       <body
         style={{ fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" }}
-        className="antialiased selection:bg-[#D4AF37]/30 selection:text-[#F3D98B]"
+        className="bg-white text-[#111318] antialiased selection:bg-[#D4FF4F] selection:text-[#111318]"
       >
         {children}
       </body>

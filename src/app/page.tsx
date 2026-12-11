@@ -9,14 +9,19 @@ import {
   CalendarCheck,
   Users,
   ShieldCheck,
-  ArrowRight,
+  ArrowUpRight,
   Sparkles,
   Lock,
   User,
   IdCard,
   Building2,
   CheckCircle2,
+  Star,
+  Lightbulb,
+  PieChart,
+  TrendingUp,
 } from "lucide-react";
+import { BrandMark } from "@/components/Navbar";
 
 type AuthMode = "LOGIN" | "REGISTER";
 
@@ -30,6 +35,12 @@ export default function HomePage() {
   const [department, setDepartment] = useState("Teknik Informatika");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function scrollToLogin(preset?: "ADMIN" | "DOSEN" | "MAHASISWA") {
+    if (preset) fillDemo(preset);
+    const el = document.getElementById("portal-login");
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   function fillDemo(preset: "ADMIN" | "DOSEN" | "MAHASISWA") {
     setMode("LOGIN");
@@ -77,316 +88,509 @@ export default function HomePage() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Koneksi gagal. Pastikan server berjalan dan database terhubung.");
+      setError("Koneksi gagal. Pastikan database MySQL terhubung.");
       setLoading(false);
     }
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
-      {/* Decorative Gold & Navy Ambient Glows */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-[#D4AF37]/10 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full bg-blue-600/10 blur-[140px]" />
-      </div>
+    <div className="min-h-screen bg-white text-[#111318]">
+      {/* ================= HERO SECTION (ROUNDED SKY CONTAINER) ================= */}
+      <div className="p-3 sm:p-5">
+        <section className="hero-sky-bg relative mx-auto max-w-[1400px] overflow-hidden rounded-[28px] sm:rounded-[36px] px-5 pt-5 pb-12 sm:px-10 sm:pt-7 sm:pb-16 text-white shadow-xl shadow-sky-900/10">
+          {/* Transparent Floating Navbar */}
+          <nav className="mx-auto flex max-w-6xl items-center justify-between">
+            <BrandMark dark />
 
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Hero Branding Section */}
+            <div className="hidden md:flex items-center gap-7 text-xs font-semibold tracking-wider text-white/85 uppercase">
+              <a href="#fitur" className="hover:text-white transition-colors">
+                Fitur
+              </a>
+              <a href="#tentang" className="hover:text-white transition-colors">
+                Tentang
+              </a>
+              <a href="#portal-login" className="hover:text-white transition-colors">
+                Portal Login
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToLogin()}
+              className="rounded-full bg-[#D4FF4F] px-5 py-2.5 text-xs font-extrabold tracking-wide text-[#111318] uppercase shadow-md hover:bg-[#c5f536] transition-all cursor-pointer"
+            >
+              Masuk Portal
+            </button>
+          </nav>
+
+          {/* Hero Center Headline */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-7 space-y-7"
+            className="mx-auto mt-12 sm:mt-16 max-w-3xl text-center"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-4 py-1.5 text-xs font-semibold text-[#F3D98B]">
-              <Sparkles className="w-3.5 h-3.5" />
-              Platform Resmi Pemantauan Project-Based Learning Kampus
-            </div>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white">
+              Pantau proyek PjBL
+              <br />
+              <span className="text-white/95">lebih cerdas &amp; terarah</span>
+            </h1>
 
-            {/* Banner Logo Card */}
-            <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-[#0A1128] shadow-2xl">
-              <img
-                src="/images/pjbl-logo.jpg"
-                alt="PJBL — Project-Based Learning: Innovation, Collaboration, Creativity"
-                className="w-full max-h-60 object-cover object-center"
-              />
-            </div>
+            <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base text-white/85 leading-relaxed">
+              Gantikan logbook spreadsheet manual dengan pemantauan proyek real-time, Smart Link
+              Resource Vault (Drive, Figma, Colab, GitHub), daftar hadir mingguan, dan Streak Api
+              harian.
+            </p>
 
-            <div className="space-y-3">
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] leading-tight">
-                Tinggalkan Spreadsheet Manual.{" "}
-                <span className="text-gold-gradient">Pantau PjBL Lebih Modern.</span>
-              </h1>
-              <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-                Satu ekosistem terpadu bagi Dosen dan Mahasiswa untuk mengelola logbook proyek harian,
-                mengumpulkan tautan Google Drive, Figma, Google Colab, GitHub, dan lainnya dalam{" "}
-                <span className="text-[#F3D98B] font-semibold">Smart Resource Vault</span>, mengisi
-                daftar hadir mingguan, serta menjaga konsistensi belajar lewat{" "}
-                <span className="text-amber-400 font-semibold">Streak Api Harian</span>.
-              </p>
-            </div>
+            {/* Pill CTA Row */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollToLogin("MAHASISWA")}
+                className="rounded-full bg-[#064E9B]/55 border border-white/20 px-6 py-3 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md hover:bg-[#064E9B]/75 transition-all cursor-pointer"
+              >
+                Coba Demo
+              </button>
 
-            {/* Feature Grid */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {[
-                {
-                  icon: Flame,
-                  title: "Streak Api Harian",
-                  desc: "Api menyala otomatis saat mahasiswa rutin mengisi logbook progress setiap hari.",
-                  color: "text-amber-400",
-                },
-                {
-                  icon: FolderGit2,
-                  title: "Smart Link Resource Vault",
-                  desc: "Auto-deteksi link Drive, Figma, Colab, GitHub, Canva & link bebas lainnya.",
-                  color: "text-[#F3D98B]",
-                },
-                {
-                  icon: Users,
-                  title: "Tim Individu & Kelompok",
-                  desc: "Ketua kelompok mengundang anggota langsung via NIM dengan konfirmasi instan.",
-                  color: "text-sky-400",
-                },
-                {
-                  icon: CalendarCheck,
-                  title: "Absensi & Review Dosen",
-                  desc: "Daftar hadir mingguan sesuai jadwal mata kuliah + komentar & status review dosen.",
-                  color: "text-emerald-400",
-                },
-              ].map((feat, idx) => (
-                <motion.div
-                  key={feat.title}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 + idx * 0.08 }}
-                  className="glass-card glass-card-hover rounded-2xl p-4"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-xl bg-white/5 p-2.5 border border-white/10">
-                      <feat.icon className={`w-5 h-5 ${feat.color}`} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-white">{feat.title}</h3>
-                      <p className="mt-1 text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+              <button
+                type="button"
+                onClick={() => scrollToLogin()}
+                className="group inline-flex items-center gap-3 rounded-full bg-[#D4FF4F] pl-6 pr-2 py-2 text-xs font-extrabold tracking-wider text-[#111318] uppercase shadow-lg shadow-sky-950/15 hover:bg-[#c5f536] transition-all cursor-pointer"
+              >
+                Mulai Sekarang
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </button>
             </div>
           </motion.div>
 
-          {/* Right Auth Portal Card */}
+          {/* 3D Curved Floating Showcase Cards (mirroring the reference carousel) */}
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-5"
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="mx-auto mt-12 sm:mt-16 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-center"
           >
-            <div className="glass-card rounded-3xl p-6 sm:p-8">
-              {/* Toggle Login / Register */}
-              <div className="mb-6 grid grid-cols-2 rounded-2xl bg-[#060B19]/80 p-1 border border-white/10">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("LOGIN");
-                    setError(null);
-                  }}
-                  className={`rounded-xl py-2.5 text-sm font-bold transition-all cursor-pointer ${
-                    mode === "LOGIN"
-                      ? "bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-[#050914] shadow-lg"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  Masuk Akun
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("REGISTER");
-                    setError(null);
-                  }}
-                  className={`rounded-xl py-2.5 text-sm font-bold transition-all cursor-pointer ${
-                    mode === "REGISTER"
-                      ? "bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-[#050914] shadow-lg"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  Daftar Baru
-                </button>
+            {/* Card 1 */}
+            <div className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-xl -rotate-3 hover:rotate-0 transition-transform duration-300">
+              <div className="text-[11px] font-bold text-slate-400">Progress Proyek</div>
+              <div className="mt-1 text-xl font-extrabold text-[#111318]">85%</div>
+              <div className="mt-3 flex items-end gap-1.5 h-14">
+                {[35, 50, 45, 68, 74, 85].map((h, i) => (
+                  <div
+                    key={i}
+                    className="flex-1 rounded-t-md bg-gradient-to-t from-[#0B74DE] to-sky-300"
+                    style={{ height: `${h}%` }}
+                  />
+                ))}
               </div>
+            </div>
 
-              <div className="mb-5">
-                <h2 className="text-xl font-extrabold text-white">
-                  {mode === "LOGIN" ? "Portal Login Kampus" : "Registrasi Dosen / Mahasiswa"}
-                </h2>
-                <p className="mt-1 text-xs text-slate-400">
-                  {mode === "LOGIN"
-                    ? "Masuk menggunakan Nama Lengkap, NIP (Dosen) / NIM (Mahasiswa), dan Password."
-                    : "Buat akun baru menggunakan Nama Lengkap dan NIP atau NIM resmi kampus."}
-                </p>
+            {/* Card 2 */}
+            <div className="rounded-2xl bg-white/95 p-4 text-[#111318] shadow-xl lg:-rotate-1 hover:rotate-0 transition-transform duration-300">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-500">Smart Resource Vault</span>
+                <FolderGit2 className="w-4 h-4 text-[#0B74DE]" />
               </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {["Google Drive", "Figma", "Colab", "GitHub", "Canva"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-[#F4F6F9] border border-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-700"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <AnimatePresence mode="wait">
-                  {mode === "REGISTER" && (
-                    <motion.div
-                      key="role-picker"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="grid grid-cols-2 gap-2.5"
-                    >
-                      {(["MAHASISWA", "DOSEN"] as const).map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setRole(r)}
-                          className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                            role === r
-                              ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3D98B]"
-                              : "border-white/10 bg-white/5 text-slate-400 hover:text-white"
-                          }`}
-                        >
-                          <CheckCircle2 className={`w-4 h-4 ${role === r ? "opacity-100" : "opacity-30"}`} />
-                          {r === "MAHASISWA" ? "Mahasiswa (NIM)" : "Dosen (NIP)"}
-                        </button>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+            {/* Center Dark Contrast Card */}
+            <div className="rounded-2xl bg-[#111318] p-5 text-white shadow-2xl border border-white/10 scale-[1.03]">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#D4FF4F]">
+                <Sparkles className="w-3.5 h-3.5" />
+                All-in-One PjBL
+              </div>
+              <p className="mt-2.5 text-sm font-bold leading-snug text-white">
+                Kolaborasi <span className="text-[#D4FF4F]">Dosen &amp; Mahasiswa</span> dengan
+                Logbook Harian, Review Instan, dan Absensi.
+              </p>
+              <div className="mt-3 text-[11px] text-slate-400">Siap dipakai satu kampus</div>
+            </div>
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Nama Lengkap
-                  </label>
-                  <div className="relative">
-                    <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Contoh: Arzha Pratama"
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19]/75 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
-                    />
-                  </div>
+            {/* Card 4 - Streak Api */}
+            <div className="rounded-2xl bg-sky-500/35 border border-white/30 backdrop-blur-md p-4 text-white shadow-xl lg:rotate-1 hover:rotate-0 transition-transform duration-300">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-white/90">Streak Api Harian</span>
+                <Flame className="w-5 h-5 text-[#D4FF4F] fill-[#D4FF4F]" />
+              </div>
+              <div className="mt-2 text-2xl font-extrabold">15 Hari</div>
+              <p className="mt-1 text-[11px] text-white/85">
+                Api menyala otomatis saat rutin isi logbook!
+              </p>
+            </div>
+
+            {/* Card 5 */}
+            <div className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-xl rotate-3 hover:rotate-0 transition-transform duration-300">
+              <div className="text-[11px] font-bold text-slate-400">Daftar Hadir</div>
+              <div className="mt-1 text-xl font-extrabold text-[#111318]">16 Minggu</div>
+              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                <CheckCircle2 className="w-3 h-3" /> Export CSV Siap
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Rating Strip */}
+          <div className="mt-10 flex flex-col items-center justify-center gap-1.5 text-center">
+            <span className="text-xs font-semibold text-white/90">
+              Dirancang khusus untuk perkuliahan Project-Based Learning modern
+            </span>
+            <div className="flex items-center gap-1 text-[#D4FF4F]">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="w-3.5 h-3.5 fill-current" />
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ================= PLATFORM / TOOL STRIP ================= */}
+      <section className="mx-auto max-w-6xl px-6 py-7 border-b border-slate-100">
+        <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-xs sm:text-sm font-bold text-slate-400">
+          {["Google Drive", "Figma", "Google Colab", "GitHub", "Canva", "Notion", "YouTube"].map(
+            (tool) => (
+              <span key={tool} className="flex items-center gap-2 tracking-tight hover:text-[#0B74DE] transition-colors">
+                <span className="h-2 w-2 rounded-full bg-slate-300" />
+                {tool}
+              </span>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* ================= ABOUT + BENTO GRID SECTION ================= */}
+      <section id="tentang" className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <div className="text-center max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#111318]" />
+            Tentang PJBL Campus
+          </div>
+
+          <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.15] text-[#111318]">
+            Ekosistem pemantauan proyek untuk kelas{" "}
+            <span className="inline-flex h-9 w-9 align-middle items-center justify-center rounded-full bg-[#38BDF8] text-white mx-1">
+              <PieChart className="w-4 h-4" />
+            </span>{" "}
+            lebih cerdas{" "}
+            <span className="text-slate-400">
+              dan{" "}
+              <span className="inline-flex h-9 w-9 align-middle items-center justify-center rounded-full bg-[#D4FF4F] text-[#111318] mx-1">
+                <Lightbulb className="w-4 h-4" />
+              </span>{" "}
+              lebih adaptif
+            </span>
+          </h2>
+        </div>
+
+        {/* 3-Column Bento Grid (matching reference bottom section) */}
+        <div id="fitur" className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {/* Bento 1: Sky Blue Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0B74DE] to-[#38BDF8] p-5 text-white flex flex-col justify-between min-h-[290px]">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-extrabold tracking-wide uppercase">Smart Team</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#111318]">
+                <Users className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="mt-10 rounded-2xl bg-white p-5 text-[#111318] shadow-lg">
+              <div className="text-3xl font-extrabold tracking-tight">Individu &amp; Tim</div>
+              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+                Daftar judul PjBL sendiri atau berkelompok. Ketua kelompok mengundang anggota cukup
+                lewat <strong>NIM</strong> dengan konfirmasi instan.
+              </p>
+            </div>
+          </div>
+
+          {/* Bento 2: Soft Ice Gray Card */}
+          <div className="bento-card-soft rounded-3xl p-6 flex flex-col justify-between min-h-[290px]">
+            <div>
+              <div className="text-xs font-semibold text-slate-500">Smart Link Resource Vault</div>
+              <div className="mt-2 text-4xl font-extrabold tracking-tight text-[#111318]">100%</div>
+              <p className="mt-1 text-xs font-semibold text-[#0B74DE]">
+                Bebas spreadsheet manual
+              </p>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              <div className="flex items-center gap-2">
+                {["Drive", "Figma", "Colab", "GitHub"].map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-700"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                &ldquo;Semua link Google Drive, Figma, Google Colab, GitHub, dan komentar review
+                dosen otomatis tersusun rapi dalam satu proyek.&rdquo;
+              </p>
+            </div>
+          </div>
+
+          {/* Bento 3: Stacked Electric Lime + Jet Black Cards */}
+          <div className="flex flex-col gap-5">
+            <div className="bento-card-lime rounded-3xl p-6 flex-1 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#111318]/75">Gamifikasi Logbook</span>
+                <Flame className="w-5 h-5 text-orange-600 fill-orange-500" />
+              </div>
+              <div className="my-3 text-3xl font-extrabold tracking-tight text-[#111318]">
+                Streak Api Harian
+              </div>
+              <p className="text-xs text-[#111318]/80 leading-relaxed">
+                Api hanya menyala &amp; naik level ketika mahasiswa konsisten mengisi logbook
+                progress setiap hari.
+              </p>
+            </div>
+
+            <div className="bento-card-dark rounded-3xl px-6 py-5 flex items-center justify-between">
+              <div>
+                <div className="text-xs font-medium text-slate-400">Absensi &amp; Review Dosen</div>
+                <div className="text-sm font-bold text-white mt-0.5 flex items-center gap-1.5">
+                  <CalendarCheck className="w-4 h-4 text-[#D4FF4F]" />
+                  Terjadwal &amp; Export CSV
                 </div>
+              </div>
+              <div className="text-2xl font-extrabold text-[#D4FF4F]">16 Mgg</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    {mode === "REGISTER"
-                      ? role === "DOSEN"
-                        ? "NIP Dosen"
-                        : "NIM Mahasiswa"
-                      : "NIP (Dosen) / NIM (Mahasiswa) / ID Admin"}
-                  </label>
-                  <div className="relative">
-                    <IdCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder={
-                        mode === "REGISTER" && role === "DOSEN"
-                          ? "Contoh: 198504122010121001"
-                          : "Contoh: 220101001"
-                      }
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19]/75 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
-                    />
-                  </div>
-                </div>
+      {/* ================= PORTAL LOGIN & REGISTER SECTION ================= */}
+      <section id="portal-login" className="mx-auto max-w-6xl px-5 pb-20">
+        <div className="rounded-[32px] bg-[#F4F6F9] border border-slate-200/80 p-6 sm:p-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            {/* Left info */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#0B74DE]">
+                <TrendingUp className="w-3.5 h-3.5" />
+                Akses Kampus Terpadu
+              </div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#111318] leading-tight">
+                Masuk dengan Nama Lengkap &amp; NIP / NIM
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Pilih masuk untuk Dosen, Mahasiswa, atau Super Admin. Tersedia akun demo siap pakai
+                agar Anda bisa langsung mencoba seluruh alur kerja PjBL.
+              </p>
 
-                {mode === "REGISTER" && (
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                      Program Studi / Fakultas
-                    </label>
-                    <div className="relative">
-                      <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <input
-                        type="text"
-                        value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
-                        placeholder="Teknik Informatika"
-                        className="w-full rounded-xl border border-white/10 bg-[#060B19]/75 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Masukkan password..."
-                      className="w-full rounded-xl border border-white/10 bg-[#060B19]/75 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
-                    />
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-medium text-rose-200">
-                    {error}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#E5C158] to-[#B8860B] py-3.5 text-sm font-extrabold text-[#050914] shadow-lg shadow-[#D4AF37]/20 transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
-                >
-                  {loading
-                    ? "Memproses..."
-                    : mode === "LOGIN"
-                      ? "Masuk ke Dashboard"
-                      : "Daftar & Masuk"}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </button>
-              </form>
-
-              {/* Quick Demo Account Pills */}
-              <div className="mt-6 border-t border-white/10 pt-5">
-                <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
-                  Coba Cepat Akun Demo (1-Klik Isi Form)
+              {/* Quick Demo Pills */}
+              <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <ShieldCheck className="w-4 h-4 text-[#0B74DE]" />
+                  1-Klik Isi Akun Demo:
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => fillDemo("MAHASISWA")}
-                    className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-2.5 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/20 transition-colors cursor-pointer"
+                    className="rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-bold text-[#0B74DE] hover:bg-[#0B74DE] hover:text-white transition-colors cursor-pointer"
                   >
                     Mahasiswa
                   </button>
                   <button
                     type="button"
                     onClick={() => fillDemo("DOSEN")}
-                    className="rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-2 text-xs font-semibold text-[#F3D98B] hover:bg-[#D4AF37]/20 transition-colors cursor-pointer"
+                    className="rounded-xl bg-[#D4FF4F] border border-[#c5f536] px-3 py-2 text-xs font-extrabold text-[#111318] hover:brightness-95 transition-all cursor-pointer"
                   >
                     Dosen
                   </button>
                   <button
                     type="button"
                     onClick={() => fillDemo("ADMIN")}
-                    className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                    className="rounded-xl bg-[#111318] px-3 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer"
                   >
-                    Super Admin
+                    Admin
                   </button>
                 </div>
               </div>
             </div>
-          </motion.div>
+
+            {/* Right Form Card */}
+            <div className="lg:col-span-7">
+              <div className="bento-card rounded-3xl p-6 sm:p-8">
+                {/* Toggle Login / Register */}
+                <div className="mb-6 grid grid-cols-2 rounded-full bg-[#F4F6F9] p-1 border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("LOGIN");
+                      setError(null);
+                    }}
+                    className={`rounded-full py-2.5 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                      mode === "LOGIN"
+                        ? "bg-[#111318] text-white shadow-sm"
+                        : "text-slate-500 hover:text-[#111318]"
+                    }`}
+                  >
+                    Masuk Akun
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("REGISTER");
+                      setError(null);
+                    }}
+                    className={`rounded-full py-2.5 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                      mode === "REGISTER"
+                        ? "bg-[#111318] text-white shadow-sm"
+                        : "text-slate-500 hover:text-[#111318]"
+                    }`}
+                  >
+                    Daftar Baru
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <AnimatePresence mode="wait">
+                    {mode === "REGISTER" && (
+                      <motion.div
+                        key="role-picker"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="grid grid-cols-2 gap-2.5"
+                      >
+                        {(["MAHASISWA", "DOSEN"] as const).map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setRole(r)}
+                            className={`flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                              role === r
+                                ? "border-[#0B74DE] bg-sky-50 text-[#0B74DE]"
+                                : "border-slate-200 bg-white text-slate-500 hover:text-[#111318]"
+                            }`}
+                          >
+                            <CheckCircle2
+                              className={`w-4 h-4 ${role === r ? "opacity-100" : "opacity-30"}`}
+                            />
+                            {r === "MAHASISWA" ? "Mahasiswa (NIM)" : "Dosen (NIP)"}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                        Nama Lengkap
+                      </label>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                          type="text"
+                          required
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="Arzha Pratama"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                        {mode === "REGISTER"
+                          ? role === "DOSEN"
+                            ? "NIP Dosen"
+                            : "NIM Mahasiswa"
+                          : "NIP / NIM / ID Admin"}
+                      </label>
+                      <div className="relative">
+                        <IdCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                          type="text"
+                          required
+                          value={identifier}
+                          onChange={(e) => setIdentifier(e.target.value)}
+                          placeholder={
+                            mode === "REGISTER" && role === "DOSEN"
+                              ? "198504122010121001"
+                              : "220101001"
+                          }
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {mode === "REGISTER" && (
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                        Program Studi / Fakultas
+                      </label>
+                      <div className="relative">
+                        <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                          type="text"
+                          value={department}
+                          onChange={(e) => setDepartment(e.target.value)}
+                          placeholder="Teknik Informatika"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                      <input
+                        type="password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Masukkan password..."
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
+                      />
+                    </div>
+                  </div>
+
+                  {error && (
+                    <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+                      {error}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="group flex w-full items-center justify-center gap-3 rounded-full bg-[#D4FF4F] py-3 px-6 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-sm hover:bg-[#c5f536] transition-all disabled:opacity-60 cursor-pointer"
+                  >
+                    {loading
+                      ? "Memproses..."
+                      : mode === "LOGIN"
+                        ? "Masuk ke Dashboard"
+                        : "Daftar & Masuk"}
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                      <ArrowUpRight className="w-4 h-4" />
+                    </span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </main>
+      </section>
+    </div>
   );
 }

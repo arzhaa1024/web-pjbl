@@ -17,6 +17,29 @@ export interface NavbarUser {
   streakStatus?: EffectiveStreakStatus;
 }
 
+export function BrandMark({ dark = false }: { dark?: boolean }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+          dark ? "bg-white/15 text-white backdrop-blur-md" : "bg-[#111318] text-[#D4FF4F]"
+        }`}
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+          <path d="M4 18L10.5 5h3L20 18h-3.4l-1.4-3H8.8l-1.4 3H4zm5.8-5.6h4.4L12 7.8l-2.2 4.6z" />
+        </svg>
+      </div>
+      <span
+        className={`text-lg font-extrabold tracking-tight ${
+          dark ? "text-white" : "text-[#111318]"
+        }`}
+      >
+        PjBL<span className={dark ? "text-[#D4FF4F]" : "text-[#0B74DE]"}>.id</span>
+      </span>
+    </div>
+  );
+}
+
 export function Navbar({ user }: { user: NavbarUser }) {
   const router = useRouter();
 
@@ -28,32 +51,18 @@ export function Navbar({ user }: { user: NavbarUser }) {
 
   const roleBadge =
     user.role === "SUPER_ADMIN"
-      ? { label: "Super Admin", icon: ShieldCheck, cls: "bg-rose-500/20 text-rose-200 border-rose-500/30" }
+      ? { label: "Super Admin", icon: ShieldCheck, cls: "bg-rose-50 text-rose-700 border-rose-200" }
       : user.role === "DOSEN"
-        ? { label: "Dosen", icon: BookOpenCheck, cls: "bg-[#D4AF37]/20 text-[#F3D98B] border-[#D4AF37]/40" }
-        : { label: "Mahasiswa", icon: GraduationCap, cls: "bg-sky-500/20 text-sky-200 border-sky-500/30" };
+        ? { label: "Dosen", icon: BookOpenCheck, cls: "bg-[#D4FF4F] text-[#111318] border-[#c5f536]" }
+        : { label: "Mahasiswa", icon: GraduationCap, cls: "bg-sky-50 text-[#0B74DE] border-sky-200" };
 
   const RoleIcon = roleBadge.icon;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D4AF37]/20 bg-[#070D1F]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/dashboard" className="flex items-center gap-3 group">
-          <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-[#D4AF37]/40 bg-[#0A1128] shadow-md">
-            <img
-              src="/images/pjbl-logo.jpg"
-              alt="PJBL Logo"
-              className="h-full w-full object-cover object-left scale-150 translate-x-1.5"
-            />
-          </div>
-          <div>
-            <div className="text-base font-extrabold tracking-wide text-gold-gradient leading-tight">
-              PJBL CAMPUS
-            </div>
-            <div className="text-[10px] tracking-[0.18em] text-slate-400 uppercase hidden sm:block">
-              Innovation • Collaboration • Creativity
-            </div>
-          </div>
+        <Link href="/dashboard" className="group flex items-center gap-3">
+          <BrandMark />
         </Link>
 
         <div className="flex items-center gap-2.5 sm:gap-4">
@@ -62,14 +71,14 @@ export function Navbar({ user }: { user: NavbarUser }) {
           )}
 
           <div className="hidden md:flex flex-col items-end">
-            <span className="text-sm font-semibold text-white leading-tight">{user.fullName}</span>
-            <span className="text-xs text-slate-400">
+            <span className="text-sm font-bold text-[#111318] leading-tight">{user.fullName}</span>
+            <span className="text-xs text-slate-500">
               {user.role === "DOSEN" ? "NIP" : user.role === "MAHASISWA" ? "NIM" : "ID"}: {user.identifier}
             </span>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${roleBadge.cls}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${roleBadge.cls}`}
           >
             <RoleIcon className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{roleBadge.label}</span>
@@ -77,10 +86,10 @@ export function Navbar({ user }: { user: NavbarUser }) {
 
           <button
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-500/30 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F4F6F9] px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-[#111318] hover:text-white hover:border-[#111318] transition-all cursor-pointer"
             title="Keluar"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Keluar</span>
           </button>
         </div>
