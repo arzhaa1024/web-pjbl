@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { PreferencesProvider } from "@/components/PreferencesProvider";
 
 export const metadata: Metadata = {
   title: "PjBL.id — Jurusan Teknik Informatika dan Komputer",
@@ -13,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -24,9 +25,9 @@ export default function RootLayout({
       </head>
       <body
         style={{ fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" }}
-        className="bg-white text-[#111318] antialiased selection:bg-[#D4FF4F] selection:text-[#111318]"
+        className="bg-white text-[#111318] antialiased selection:bg-[#D4FF4F] selection:text-[#111318] transition-colors duration-200"
       >
-        {children}
+        <PreferencesProvider>{children}</PreferencesProvider>
       </body>
     </html>
   );

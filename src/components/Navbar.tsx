@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, ShieldCheck, GraduationCap, BookOpenCheck } from "lucide-react";
 import { StreakFlame } from "./StreakFlame";
+import { ThemeLangControls } from "./ThemeLangControls";
+import { usePreferences } from "./PreferencesProvider";
 import type { EffectiveStreakStatus } from "@/lib/streak";
 
 export interface NavbarUser {
@@ -62,6 +64,7 @@ export function BrandMark({ dark = false }: { dark?: boolean }) {
 
 export function Navbar({ user }: { user: NavbarUser }) {
   const router = useRouter();
+  const { t } = usePreferences();
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -85,7 +88,9 @@ export function Navbar({ user }: { user: NavbarUser }) {
           <BrandMark />
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeLangControls />
+
           {user.role === "MAHASISWA" && user.streakStatus && (
             <StreakFlame status={user.streakStatus} compact />
           )}
@@ -107,10 +112,10 @@ export function Navbar({ user }: { user: NavbarUser }) {
           <button
             onClick={handleLogout}
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F4F6F9] px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-[#111318] hover:text-white hover:border-[#111318] transition-all cursor-pointer"
-            title="Keluar"
+            title={t("logout")}
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Keluar</span>
+            <span className="hidden sm:inline">{t("logout")}</span>
           </button>
         </div>
       </div>

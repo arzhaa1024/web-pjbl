@@ -27,12 +27,15 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/Navbar";
 import { HeroCarousel3D } from "@/components/HeroCarousel3D";
+import { ThemeLangControls } from "@/components/ThemeLangControls";
+import { usePreferences } from "@/components/PreferencesProvider";
 import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
 
 type AuthMode = "LOGIN" | "REGISTER";
 
 export default function HomePage() {
   const router = useRouter();
+  const { t } = usePreferences();
   const [mode, setMode] = useState<AuthMode>("LOGIN");
   const [role, setRole] = useState<"MAHASISWA" | "DOSEN">("MAHASISWA");
   const [fullName, setFullName] = useState("");
@@ -93,23 +96,26 @@ export default function HomePage() {
 
             <div className="hidden md:flex items-center gap-7 text-xs font-semibold tracking-wider text-white/85 uppercase">
               <a href="#fitur" className="hover:text-white transition-colors">
-                Fitur
+                {t("navFeatures")}
               </a>
               <a href="#tentang" className="hover:text-white transition-colors">
-                Tentang
+                {t("navAbout")}
               </a>
               <a href="#portal-login" className="hover:text-white transition-colors">
-                Portal Login
+                {t("navPortal")}
               </a>
             </div>
 
-            <button
-              type="button"
-              onClick={() => scrollToLogin()}
-              className="rounded-full bg-[#D4FF4F] px-5 py-2.5 text-xs font-extrabold tracking-wide text-[#111318] uppercase shadow-md hover:bg-[#c5f536] transition-all cursor-pointer"
-            >
-              Masuk Portal
-            </button>
+            <div className="flex items-center gap-2.5">
+              <ThemeLangControls onDarkHero />
+              <button
+                type="button"
+                onClick={() => scrollToLogin()}
+                className="rounded-full bg-[#D4FF4F] px-4 sm:px-5 py-2.5 text-xs font-extrabold tracking-wide text-[#111318] uppercase shadow-md hover:bg-[#c5f536] transition-all cursor-pointer"
+              >
+                {t("navEnter")}
+              </button>
+            </div>
           </nav>
 
           {/* Hero Center Headline */}
@@ -119,16 +125,13 @@ export default function HomePage() {
               {JURUSAN_NAME}
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white drop-shadow-sm">
-              Pantau proyek PjBL
+              {t("heroTitle1")}
               <br />
-              <span className="text-white">lebih cerdas &amp; terarah</span>
+              <span className="text-white">{t("heroTitle2")}</span>
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base text-white/90 leading-relaxed">
-              Platform resmi <strong>{JURUSAN_NAME}</strong> (Prodi{" "}
-              <strong>Teknik Komputer dan Jaringan</strong> &amp;{" "}
-              <strong>Teknik Multimedia dan Jaringan</strong>) untuk logbook harian, Smart Link
-              Resource Vault, absensi mingguan, dan Streak Api.
+              {t("heroSubtitle")}
             </p>
 
             {/* Pill CTA Row */}
@@ -137,7 +140,7 @@ export default function HomePage() {
                 href="#fitur"
                 className="rounded-full bg-[#064E9B]/65 border border-white/25 px-6 py-3 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md hover:bg-[#064E9B]/85 transition-all"
               >
-                Lihat Fitur
+                {t("heroCtaSecondary")}
               </a>
 
               <button
@@ -145,7 +148,7 @@ export default function HomePage() {
                 onClick={() => scrollToLogin()}
                 className="group inline-flex items-center gap-3 rounded-full bg-[#D4FF4F] pl-6 pr-2 py-2 text-xs font-extrabold tracking-wider text-[#111318] uppercase shadow-lg shadow-sky-950/20 hover:bg-[#c5f536] transition-all cursor-pointer"
               >
-                Mulai Sekarang
+                {t("heroCtaPrimary")}
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="w-4 h-4" />
                 </span>
@@ -159,7 +162,7 @@ export default function HomePage() {
           {/* Rating Strip */}
           <div className="mt-8 flex flex-col items-center justify-center gap-1.5 text-center">
             <span className="text-xs font-semibold text-white/90">
-              Khusus {JURUSAN_NAME} • TKJ &amp; TMJ
+              {t("heroTrust")}
             </span>
             <div className="flex items-center gap-1 text-[#D4FF4F]">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -189,21 +192,21 @@ export default function HomePage() {
         <div className="text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">
             <span className="h-1.5 w-1.5 rounded-full bg-[#111318]" />
-            Tentang PJBL Campus
+            {t("aboutEyebrow")}
           </div>
 
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.15] text-[#111318]">
-            Ekosistem pemantauan proyek untuk kelas{" "}
+            {t("aboutTitle1")}{" "}
             <span className="inline-flex h-9 w-9 align-middle items-center justify-center rounded-full bg-[#38BDF8] text-white mx-1">
               <PieChart className="w-4 h-4" />
             </span>{" "}
-            lebih cerdas{" "}
+            {t("aboutSmarter")}{" "}
             <span className="text-slate-400">
-              dan{" "}
+              {t("aboutAnd")}{" "}
               <span className="inline-flex h-9 w-9 align-middle items-center justify-center rounded-full bg-[#D4FF4F] text-[#111318] mx-1">
                 <Lightbulb className="w-4 h-4" />
               </span>{" "}
-              lebih adaptif
+              {t("aboutAdaptive")}
             </span>
           </h2>
         </div>
@@ -297,31 +300,30 @@ export default function HomePage() {
                 {JURUSAN_NAME}
               </div>
               <h2 className="text-3xl font-extrabold tracking-tight text-[#111318] leading-tight">
-                Masuk dengan Nama Lengkap &amp; NIP / NIM
+                {t("authTitle")}
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Khusus Dosen, Mahasiswa Prodi <strong>Teknik Komputer dan Jaringan</strong> serta{" "}
-                <strong>Teknik Multimedia dan Jaringan</strong>, dan Super Admin jurusan.
+                {t("authSubtitle")}
               </p>
 
               {/* Official JTIK Access Highlights */}
               <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#111318]">
                   <ShieldCheck className="w-4 h-4 text-[#0B74DE]" />
-                  Ketentuan Akses Resmi JTIK
+                  {t("authRulesTitle")}
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-600">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#0B74DE] shrink-0" />
-                    <span>Dosen masuk menggunakan <strong>Nama Lengkap &amp; NIP</strong>.</span>
+                    <span>{t("authRule1")}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#0B74DE] shrink-0" />
-                    <span>Mahasiswa masuk menggunakan <strong>Nama Lengkap &amp; NIM</strong>.</span>
+                    <span>{t("authRule2")}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#0B74DE] shrink-0" />
-                    <span>Belum punya akun? Klik tab <strong>Daftar Baru</strong> di samping.</span>
+                    <span>{t("authRule3")}</span>
                   </li>
                 </ul>
               </div>
@@ -344,7 +346,7 @@ export default function HomePage() {
                         : "text-slate-500 hover:text-[#111318]"
                     }`}
                   >
-                    Masuk Akun
+                    {t("tabLogin")}
                   </button>
                   <button
                     type="button"
@@ -358,7 +360,7 @@ export default function HomePage() {
                         : "text-slate-500 hover:text-[#111318]"
                     }`}
                   >
-                    Daftar Baru
+                    {t("tabRegister")}
                   </button>
                 </div>
 
@@ -516,10 +518,10 @@ export default function HomePage() {
                     className="group flex w-full items-center justify-center gap-3 rounded-full bg-[#D4FF4F] py-3 px-6 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-sm hover:bg-[#c5f536] transition-all disabled:opacity-60 cursor-pointer"
                   >
                     {loading
-                      ? "Memproses..."
+                      ? t("btnProcessing")
                       : mode === "LOGIN"
-                        ? "Masuk ke Dashboard"
-                        : "Daftar & Masuk"}
+                        ? t("btnLogin")
+                        : t("btnRegister")}
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>

@@ -30,6 +30,7 @@ import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { StreakFlame } from "@/components/StreakFlame";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { usePreferences } from "@/components/PreferencesProvider";
 import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
 import { formatDateId } from "@/lib/utils";
 import type { EffectiveStreakStatus } from "@/lib/streak";
@@ -131,6 +132,7 @@ interface AdminStats {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = usePreferences();
   const [user, setUser] = useState<NavbarUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"OVERVIEW" | "ATTENDANCE" | "COURSES" | "USERS">("OVERVIEW");
@@ -471,7 +473,7 @@ export default function DashboardPage() {
                 Dashboard {user.role === "SUPER_ADMIN" ? "Super Admin" : user.role === "DOSEN" ? "Dosen Pengampu" : "Mahasiswa"}
               </div>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Halo, {user.fullName}
+                {t("hello")}, {user.fullName}
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-white/85 max-w-2xl">
                 {user.role === "MAHASISWA"
@@ -517,11 +519,11 @@ export default function DashboardPage() {
         {/* Navigation Pill Tabs */}
         <div className="flex flex-wrap items-center gap-2">
           {[
-            { id: "OVERVIEW", label: "Ringkasan & Proyek", icon: FolderKanban },
-            { id: "COURSES", label: "Mata Kuliah PjBL", icon: BookOpen },
-            { id: "ATTENDANCE", label: "Daftar Hadir Mingguan", icon: CalendarCheck },
+            { id: "OVERVIEW", label: t("dashTabOverview"), icon: FolderKanban },
+            { id: "COURSES", label: t("dashTabCourses"), icon: BookOpen },
+            { id: "ATTENDANCE", label: t("dashTabAttendance"), icon: CalendarCheck },
             ...(user.role === "SUPER_ADMIN"
-              ? [{ id: "USERS", label: "Manajemen Akun", icon: ShieldCheck }]
+              ? [{ id: "USERS", label: t("dashTabUsers"), icon: ShieldCheck }]
               : []),
           ].map((tab) => {
             const Icon = tab.icon;

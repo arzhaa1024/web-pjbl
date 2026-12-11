@@ -1,0 +1,148 @@
+export type Lang = "id" | "en";
+
+export const DICT = {
+  id: {
+    // Nav
+    navFeatures: "Fitur",
+    navAbout: "Tentang",
+    navPortal: "Portal Login",
+    navEnter: "Masuk Portal",
+    logout: "Keluar",
+    // Hero
+    heroTitle1: "Pantau proyek PjBL",
+    heroTitle2: "lebih cerdas & terarah",
+    heroSubtitle:
+      "Platform resmi Jurusan Teknik Informatika dan Komputer (Prodi Teknik Komputer dan Jaringan & Teknik Multimedia dan Jaringan) untuk logbook harian, Smart Link Resource Vault, absensi mingguan, dan Streak Api.",
+    heroCtaSecondary: "Lihat Fitur",
+    heroCtaPrimary: "Mulai Sekarang",
+    heroTrust: "Khusus Jurusan Teknik Informatika dan Komputer • TKJ & TMJ",
+    // About & Bento
+    aboutEyebrow: "Tentang PJBL JTIK",
+    aboutTitle1: "Ekosistem pemantauan proyek untuk kelas",
+    aboutSmarter: "lebih cerdas",
+    aboutAnd: "dan",
+    aboutAdaptive: "lebih adaptif",
+    bentoTeamTitle: "Individu & Tim",
+    bentoTeamDesc:
+      "Daftar judul PjBL sendiri atau berkelompok. Ketua kelompok mengundang anggota cukup lewat NIM dengan konfirmasi instan.",
+    bentoVaultSub: "Bebas spreadsheet manual",
+    bentoVaultQuote:
+      "Semua link Google Drive, Figma, Google Colab, GitHub, dan komentar review dosen otomatis tersusun rapi dalam satu proyek.",
+    bentoStreakEyebrow: "Gamifikasi Logbook",
+    bentoStreakTitle: "Streak Api Harian",
+    bentoStreakDesc:
+      "Api menyala & naik level saat mahasiswa konsisten mengisi logbook progress hingga hari final PjBL.",
+    bentoFlexEyebrow: "Durasi PjBL & Absensi",
+    bentoFlexSub: "Fleksibel (8–16+ Pekan) & CSV",
+    bentoFlexBadge: "Fleksibel",
+    // Auth Portal
+    authTitle: "Masuk dengan Nama Lengkap & NIP / NIM",
+    authSubtitle:
+      "Khusus Dosen, Mahasiswa Prodi Teknik Komputer dan Jaringan serta Teknik Multimedia dan Jaringan, dan Super Admin jurusan.",
+    authRulesTitle: "Ketentuan Akses Resmi JTIK",
+    authRule1: "Dosen masuk menggunakan Nama Lengkap & NIP.",
+    authRule2: "Mahasiswa masuk menggunakan Nama Lengkap & NIM.",
+    authRule3: "Belum punya akun? Klik tab Daftar Baru di samping.",
+    tabLogin: "Masuk Akun",
+    tabRegister: "Daftar Baru",
+    labelFullName: "Nama Lengkap",
+    labelNip: "NIP Dosen",
+    labelNim: "NIM Mahasiswa",
+    labelIdAll: "NIP / NIM / ID Admin",
+    labelProdi: "Program Studi",
+    labelPhone: "Nomor HP / WhatsApp",
+    labelPassword: "Password",
+    placeholderPass: "Masukkan password...",
+    btnLogin: "Masuk ke Dashboard",
+    btnRegister: "Daftar & Masuk",
+    btnProcessing: "Memproses...",
+    // Dashboard
+    hello: "Halo",
+    dashTabOverview: "Ringkasan & Proyek",
+    dashTabCourses: "Mata Kuliah PjBL",
+    dashTabAttendance: "Daftar Hadir Mingguan",
+    dashTabUsers: "Manajemen Akun",
+    ctaRegisterProject: "Daftar Judul PjBL",
+    ctaCreateCourse: "Buat PjBL Mata Kuliah",
+    ctaAddUser: "Tambah Akun",
+    myProjects: "Proyek PjBL Saya",
+    monitorProjects: "Monitoring Proyek Mahasiswa",
+    openLogbook: "Buka Logbook",
+    topStreak: "Top Streak Logbook",
+    dailyTag: "HARIAN",
+    backToDashboard: "Kembali ke Dashboard",
+  },
+  en: {
+    // Nav
+    navFeatures: "Features",
+    navAbout: "About",
+    navPortal: "Login Portal",
+    navEnter: "Sign In",
+    logout: "Sign Out",
+    // Hero
+    heroTitle1: "Monitor PjBL projects",
+    heroTitle2: "smarter & more structured",
+    heroSubtitle:
+      "Official platform for the Department of Informatics and Computer Engineering (Computer & Network Engineering and Multimedia & Network Engineering) for daily logbooks, Smart Link Resource Vault, weekly attendance, and Flame Streaks.",
+    heroCtaSecondary: "Explore Features",
+    heroCtaPrimary: "Get Started",
+    heroTrust: "Exclusively for Informatics & Computer Engineering • TKJ & TMJ",
+    // About & Bento
+    aboutEyebrow: "About PJBL JTIK",
+    aboutTitle1: "A project monitoring ecosystem for classes",
+    aboutSmarter: "smarter",
+    aboutAnd: "and",
+    aboutAdaptive: "more adaptive",
+    bentoTeamTitle: "Solo & Team",
+    bentoTeamDesc:
+      "Register PjBL topics individually or in teams. Team leaders invite members directly via Student ID (NIM) with instant confirmation.",
+    bentoVaultSub: "No more manual spreadsheets",
+    bentoVaultQuote:
+      "All Google Drive, Figma, Google Colab, GitHub links, and lecturer review comments are automatically organized in one project.",
+    bentoStreakEyebrow: "Logbook Gamification",
+    bentoStreakTitle: "Daily Flame Streak",
+    bentoStreakDesc:
+      "The flame stays lit and levels up when students consistently log daily progress up to the PjBL final day.",
+    bentoFlexEyebrow: "PjBL Duration & Attendance",
+    bentoFlexSub: "Flexible (8–16+ Weeks) & CSV",
+    bentoFlexBadge: "Flexible",
+    // Auth Portal
+    authTitle: "Sign in with Full Name & NIP / NIM",
+    authSubtitle:
+      "Exclusively for Lecturers, Students of Computer & Network Engineering and Multimedia & Network Engineering, and Department Super Admin.",
+    authRulesTitle: "Official JTIK Access Guidelines",
+    authRule1: "Lecturers sign in using Full Name & NIP.",
+    authRule2: "Students sign in using Full Name & NIM.",
+    authRule3: "New here? Switch to the Register tab on the right.",
+    tabLogin: "Sign In",
+    tabRegister: "Register",
+    labelFullName: "Full Name",
+    labelNip: "Lecturer NIP",
+    labelNim: "Student NIM",
+    labelIdAll: "NIP / NIM / Admin ID",
+    labelProdi: "Study Program",
+    labelPhone: "Phone / WhatsApp Number",
+    labelPassword: "Password",
+    placeholderPass: "Enter your password...",
+    btnLogin: "Sign In to Dashboard",
+    btnRegister: "Register & Sign In",
+    btnProcessing: "Processing...",
+    // Dashboard
+    hello: "Hello",
+    dashTabOverview: "Overview & Projects",
+    dashTabCourses: "PjBL Courses",
+    dashTabAttendance: "Weekly Attendance",
+    dashTabUsers: "User Management",
+    ctaRegisterProject: "Register PjBL Topic",
+    ctaCreateCourse: "Create PjBL Course",
+    ctaAddUser: "Add Account",
+    myProjects: "My PjBL Projects",
+    monitorProjects: "Student Project Monitoring",
+    openLogbook: "Open Logbook",
+    topStreak: "Top Logbook Streaks",
+    dailyTag: "DAILY",
+    backToDashboard: "Back to Dashboard",
+  },
+} as const;
+
+export type DictKey = keyof typeof DICT.id;
