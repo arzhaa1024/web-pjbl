@@ -1,0 +1,1302 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Plus,
+  BookOpen,
+  FolderKanban,
+  Users,
+  CalendarCheck,
+  Flame,
+  Trophy,
+  Clock,
+  Check,
+  X,
+  ArrowUpRight,
+  Download,
+  Trash2,
+  UserPlus,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { Navbar, type NavbarUser } from "@/components/Navbar";
+import { StreakFlame } from "@/components/StreakFlame";
+import { formatDateId } from "@/lib/utils";
+import type { EffectiveStreakStatus } from "@/lib/streak";
+
+interface CourseItem {
+  id: string;
+  code: string;
+  name: string;
+  semester: string;
+  description: string;
+  scheduleDay: string;
+  scheduleTime: string;
+  totalWeeks: number;
+  joinCode: string;
+  dosen: { id: string; fullName: string; identifier: string };
+  _count: { projects: number; attendances: number };
+}
+
+interface ProjectMemberItem {
+  id: string;
+  role: "KETUA" | "ANGGOTA";
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  user: {
+    id: string;
+    fullName: string;
+    identifier: string;
+    currentStreak: number;
+  };
+}
+
+interface ProjectItem {
+  id: string;
+  title: string;
+  description: string;
+  type: "INDIVIDU" | "KELOMPOK";
+  progressPercent: number;
+  updatedAt: string;
+  course: {
+    id: string;
+    code: string;
+    name: string;
+    scheduleDay: string;
+    scheduleTime: string;
+    dosen: { id: string; fullName: string };
+  };
+  leader: { id: string; fullName: string; identifier: string };
+  members: ProjectMemberItem[];
+  _count: { logbooks: number };
+}
+
+interface AttendanceItem {
+  id: string;
+  weekNumber: number;
+  status: "HADIR" | "IZIN" | "SAKIT";
+  notes: string | null;
+  checkedInAt: string;
+  course: { id: string; code: string; name: string; scheduleDay: string; scheduleTime: string };
+  student: { id: string; fullName: string; identifier: string };
+}
+
+interface LeaderboardItem {
+  id: string;
+  fullName: string;
+  identifier: string;
+  department: string | null;
+  longestStreak: number;
+  streakStatus: EffectiveStreakStatus;
+  _count: { logbooks: number };
+}
+
+interface AdminUserItem {
+  id: string;
+  fullName: string;
+  identifier: string;
+  role: "SUPER_ADMIN" | "DOSEN" | "MAHASISWA";
+  department: string | null;
+  currentStreak: number;
+  createdAt: string;
+}
+
+interface AdminStats {
+  totalDosen: number;
+  totalMahasiswa: number;
+  totalCourses: number;
+  totalProjects: number;
+  totalLogbooks: number;
+  totalAttendances: number;
+}
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<NavbarUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<"OVERVIEW" | "ATTENDANCE" | "COURSES" | "USERS">("OVERVIEW");
+
+  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [attendances, setAttendances] = useState<AttendanceItem[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUserItem[]>([]);
+  const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
+
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  // Modals
+  const [showCourseModal, setShowCourseModal] = useState(false);
+  const [showProjectModal, setShowProjectModal] = useState(false);
+  const [showUserModal, setShowUserModal] = useState(false);
+
+  // Create Course form
+  const [cCode, setCCode] = useState("");
+  const [cName, setCName] = useState("");
+  const [cSemester, setCSemester] = useState("Ganjil 2026/2027");
+  const [cDay, setCDay] = useState("Senin");
+  const [cTime, setCTime] = useState("08:00 - 10:30 WIB");
+  const [cWeeks, setCWeeks] = useState(16);
+  const [cDesc, setCDesc] = useState("");
+
+  // Create Project form
+  const [pCourseId, setPCourseId] = useState("");
+  const [pTitle, setPTitle] = useState("");
+  const [pDesc, setPDesc] = useState("");
+  const [pType, setPType] = useState<"INDIVIDU" | "KELOMPOK">("KELOMPOK");
+  const [pMemberNims, setPMemberNims] = useState("");
+
+  // Attendance form
+  const [aCourseId, setACourseId] = useState("");
+  const [aWeek, setAWeek] = useState(1);
+  const [aStatus, setAStatus] = useState<"HADIR" | "IZIN" | "SAKIT">("HADIR");
+  const [aNotes, setANotes] = useState("");
+
+  // Admin Create User form
+  const [uName, setUName] = useState("");
+  const [uIdentifier, setUIdentifier] = useState("");
+  const [uRole, setURole] = useState<"DOSEN" | "MAHASISWA" | "SUPER_ADMIN">("MAHASISWA");
+  const [uDept, setUDept] = useState("Teknik Informatika");
+  const [uPass, setUPass] = useState("");
+
+  function showToast(type: "success" | "error", message: string) {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 4000);
+  }
+
+  const loadAllData = useCallback(async () => {
+    try {
+      const meRes = await fetch("/api/auth/me");
+      if (!meRes.ok) {
+        router.push("/");
+        return;
+      }
+      const meData = await meRes.json();
+      setUser(meData.user);
+
+      const [cRes, pRes, aRes, lRes] = await Promise.all([
+        fetch("/api/courses"),
+        fetch("/api/projects"),
+        fetch("/api/attendance"),
+        fetch("/api/leaderboard"),
+      ]);
+
+      if (cRes.ok) {
+        const d = await cRes.json();
+        setCourses(d.courses || []);
+        if (d.courses?.length > 0) {
+          setPCourseId((prev) => prev || d.courses[0].id);
+          setACourseId((prev) => prev || d.courses[0].id);
+        }
+      }
+      if (pRes.ok) setProjects((await pRes.json()).projects || []);
+      if (aRes.ok) setAttendances((await aRes.json()).attendances || []);
+      if (lRes.ok) setLeaderboard((await lRes.json()).leaderboard || []);
+
+      if (meData.user?.role === "SUPER_ADMIN") {
+        const adminRes = await fetch("/api/admin/users");
+        if (adminRes.ok) {
+          const ad = await adminRes.json();
+          setAdminUsers(ad.users || []);
+          setAdminStats(ad.stats || null);
+        }
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    loadAllData();
+  }, [loadAllData]);
+
+  async function handleCreateCourse(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/courses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: cCode,
+        name: cName,
+        semester: cSemester,
+        scheduleDay: cDay,
+        scheduleTime: cTime,
+        totalWeeks: Number(cWeeks),
+        description: cDesc,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("error", data.error || "Gagal membuat mata kuliah");
+      return;
+    }
+    showToast("success", `PjBL Mata Kuliah "${cName}" berhasil dibuat!`);
+    setShowCourseModal(false);
+    setCCode("");
+    setCName("");
+    setCDesc("");
+    loadAllData();
+  }
+
+  async function handleCreateProject(e: React.FormEvent) {
+    e.preventDefault();
+    const memberNims = pMemberNims
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const res = await fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        courseId: pCourseId,
+        title: pTitle,
+        description: pDesc,
+        type: pType,
+        memberNims,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("error", data.error || "Gagal mendaftarkan proyek PjBL");
+      return;
+    }
+    showToast(
+      "success",
+      data.warning ? data.warning : `Proyek "${pTitle}" berhasil didaftarkan!`
+    );
+    setShowProjectModal(false);
+    setPTitle("");
+    setPDesc("");
+    setPMemberNims("");
+    loadAllData();
+  }
+
+  async function handleRespondInvite(projectId: string, action: "ACCEPT" | "REJECT") {
+    const res = await fetch(`/api/projects/${projectId}/respond`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    if (res.ok) {
+      showToast(
+        "success",
+        action === "ACCEPT"
+          ? "Kamu berhasil bergabung ke kelompok PjBL!"
+          : "Undangan kelompok ditolak."
+      );
+      loadAllData();
+    }
+  }
+
+  async function handleSubmitAttendance(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/attendance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        courseId: aCourseId,
+        weekNumber: Number(aWeek),
+        status: aStatus,
+        notes: aNotes,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("error", data.error || "Gagal mencatat daftar hadir");
+      return;
+    }
+    showToast("success", `Daftar hadir Minggu ke-${aWeek} berhasil dicatat!`);
+    setANotes("");
+    loadAllData();
+  }
+
+  async function handleAdminCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: uName,
+        identifier: uIdentifier,
+        role: uRole,
+        department: uDept,
+        password: uPass,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("error", data.error || "Gagal menambahkan pengguna");
+      return;
+    }
+    showToast("success", `Akun ${uName} berhasil dibuat!`);
+    setShowUserModal(false);
+    setUName("");
+    setUIdentifier("");
+    setUPass("");
+    loadAllData();
+  }
+
+  async function handleDeleteUser(id: string, name: string) {
+    if (!confirm(`Hapus akun ${name}?`)) return;
+    const res = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast("success", `Akun ${name} telah dihapus.`);
+      loadAllData();
+    } else {
+      const d = await res.json();
+      showToast("error", d.error || "Gagal menghapus akun");
+    }
+  }
+
+  function exportAttendanceCSV() {
+    const header = ["Mata Kuliah", "Kode", "Nama Mahasiswa", "NIM", "Minggu Ke", "Status", "Catatan", "Waktu Presensi"];
+    const rows = attendances.map((a) => [
+      `"${a.course.name}"`,
+      a.course.code,
+      `"${a.student.fullName}"`,
+      a.student.identifier,
+      a.weekNumber,
+      a.status,
+      `"${(a.notes || "").replace(/"/g, '""')}"`,
+      new Date(a.checkedInAt).toLocaleString("id-ID"),
+    ]);
+    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `rekap-kehadiran-pjbl-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#D4AF37] border-t-transparent" />
+          <p className="text-xs font-medium text-slate-400">Memuat Dashboard PJBL...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Split pending invitations vs accepted projects for Mahasiswa
+  const pendingInvites =
+    user.role === "MAHASISWA"
+      ? projects.filter((p) =>
+          p.members.some((m) => m.user.id === user.id && m.status === "PENDING")
+        )
+      : [];
+
+  const activeProjects =
+    user.role === "MAHASISWA"
+      ? projects.filter((p) =>
+          p.members.some((m) => m.user.id === user.id && m.status === "ACCEPTED")
+        )
+      : projects;
+
+  return (
+    <div className="min-h-screen pb-16">
+      <Navbar user={user} />
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className={`fixed right-5 top-20 z-50 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-2xl backdrop-blur-xl ${
+              toast.type === "success"
+                ? "border-emerald-500/40 bg-emerald-950/90 text-emerald-200"
+                : "border-rose-500/40 bg-rose-950/90 text-rose-200"
+            }`}
+          >
+            {toast.message}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8 space-y-6">
+        {/* Welcome Header + Primary CTA */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
+              Halo, <span className="text-gold-gradient">{user.fullName}</span>
+            </h1>
+            <p className="mt-1 text-sm text-slate-400">
+              {user.role === "MAHASISWA"
+                ? "Pantau proyek PjBL, isi logbook harian agar api streak tetap menyala, dan catat daftar hadir mingguan."
+                : user.role === "DOSEN"
+                  ? "Kelola mata kuliah PjBL, pantau progress tim mahasiswa, beri komentar logbook, dan rekap kehadiran."
+                  : "Panel kendali Super Admin untuk manajemen akun dosen, mahasiswa, mata kuliah, dan pemantauan kampus."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {user.role === "MAHASISWA" && (
+              <button
+                onClick={() => setShowProjectModal(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-4 py-2.5 text-sm font-extrabold text-[#050914] shadow-lg shadow-[#D4AF37]/20 hover:brightness-110 transition-all cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Daftar Judul PjBL
+              </button>
+            )}
+            {(user.role === "DOSEN" || user.role === "SUPER_ADMIN") && (
+              <button
+                onClick={() => setShowCourseModal(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-4 py-2.5 text-sm font-extrabold text-[#050914] shadow-lg shadow-[#D4AF37]/20 hover:brightness-110 transition-all cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Buat PjBL Mata Kuliah
+              </button>
+            )}
+            {user.role === "SUPER_ADMIN" && (
+              <button
+                onClick={() => setShowUserModal(true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-4 py-2.5 text-sm font-bold text-[#F3D98B] hover:bg-[#D4AF37]/25 transition-all cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                Tambah Akun
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+          {[
+            { id: "OVERVIEW", label: "Ringkasan & Proyek", icon: FolderKanban },
+            { id: "COURSES", label: "Mata Kuliah PjBL", icon: BookOpen },
+            { id: "ATTENDANCE", label: "Daftar Hadir Mingguan", icon: CalendarCheck },
+            ...(user.role === "SUPER_ADMIN"
+              ? [{ id: "USERS", label: "Manajemen Akun", icon: ShieldCheck }]
+              : []),
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#D4AF37]/20 text-[#F3D98B] border border-[#D4AF37]/45"
+                    : "text-slate-400 hover:bg-white/5 hover:text-white border border-transparent"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* TAB 1: OVERVIEW & PROJECTS */}
+        {activeTab === "OVERVIEW" && (
+          <div className="space-y-6">
+            {/* Super Admin Stats */}
+            {user.role === "SUPER_ADMIN" && adminStats && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {[
+                  { label: "Total Dosen", val: adminStats.totalDosen, color: "text-[#F3D98B]" },
+                  { label: "Total Mahasiswa", val: adminStats.totalMahasiswa, color: "text-sky-300" },
+                  { label: "Mata Kuliah", val: adminStats.totalCourses, color: "text-emerald-300" },
+                  { label: "Proyek PjBL", val: adminStats.totalProjects, color: "text-indigo-300" },
+                  { label: "Total Logbook", val: adminStats.totalLogbooks, color: "text-amber-300" },
+                  { label: "Catatan Hadir", val: adminStats.totalAttendances, color: "text-rose-300" },
+                ].map((s) => (
+                  <div key={s.label} className="glass-card rounded-2xl p-4">
+                    <div className="text-xs text-slate-400">{s.label}</div>
+                    <div className={`mt-1 text-2xl font-extrabold ${s.color}`}>{s.val}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Mahasiswa Streak Flame Hero Card */}
+            {user.role === "MAHASISWA" && user.streakStatus && (
+              <StreakFlame status={user.streakStatus} longestStreak={user.longestStreak} />
+            )}
+
+            {/* Pending Team Invitations for Mahasiswa */}
+            {pendingInvites.length > 0 && (
+              <div className="rounded-2xl border border-[#D4AF37]/45 bg-[#D4AF37]/10 p-5 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#F3D98B]">
+                  <Sparkles className="w-4 h-4" />
+                  Undangan Kelompok PjBL Masuk ({pendingInvites.length})
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {pendingInvites.map((inv) => (
+                    <div
+                      key={inv.id}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#0A1128]/90 p-4 sm:flex-row sm:items-center"
+                    >
+                      <div>
+                        <div className="text-sm font-bold text-white">{inv.title}</div>
+                        <div className="text-xs text-slate-400 mt-0.5">
+                          {inv.course.code} • Diundang oleh Ketua:{" "}
+                          <span className="text-[#F3D98B]">{inv.leader.fullName}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleRespondInvite(inv.id, "ACCEPT")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" /> Terima
+                        </button>
+                        <button
+                          onClick={() => handleRespondInvite(inv.id, "REJECT")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 border border-rose-500/30 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" /> Tolak
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Main Grid: Projects (Left 8 cols) + Streak Leaderboard (Right 4 cols) */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
+                    <FolderKanban className="w-5 h-5 text-[#D4AF37]" />
+                    {user.role === "MAHASISWA"
+                      ? "Proyek PjBL Saya"
+                      : "Monitoring Proyek Mahasiswa"}
+                  </h2>
+                  <span className="text-xs text-slate-400">{activeProjects.length} proyek</span>
+                </div>
+
+                {activeProjects.length === 0 ? (
+                  <div className="glass-card rounded-2xl p-8 text-center">
+                    <FolderKanban className="mx-auto w-10 h-10 text-slate-500" />
+                    <h3 className="mt-3 text-base font-bold text-white">Belum Ada Proyek PjBL</h3>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {user.role === "MAHASISWA"
+                        ? 'Klik "Daftar Judul PjBL" untuk mulai proyek individu atau kelompok.'
+                        : "Belum ada mahasiswa yang mendaftarkan proyek pada mata kuliah Anda."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4">
+                    {activeProjects.map((proj, idx) => (
+                      <motion.div
+                        key={proj.id}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                        className="glass-card glass-card-hover rounded-2xl p-5"
+                      >
+                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-2 py-0.5 text-[11px] font-bold text-[#F3D98B]">
+                                {proj.course.code} — {proj.course.name}
+                              </span>
+                              <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-300">
+                                {proj.type === "KELOMPOK" ? "Kelompok" : "Individu"}
+                              </span>
+                            </div>
+                            <h3 className="text-lg font-extrabold text-white">{proj.title}</h3>
+                            <p className="text-xs text-slate-400 line-clamp-2">{proj.description}</p>
+                          </div>
+
+                          <Link
+                            href={`/projects/${proj.id}`}
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-3.5 py-2 text-xs font-extrabold text-[#050914] hover:brightness-110 transition-all"
+                          >
+                            Buka Logbook
+                            <ArrowUpRight className="w-4 h-4" />
+                          </Link>
+                        </div>
+
+                        {/* Progress Bar */}
+                        <div className="mt-4">
+                          <div className="mb-1.5 flex items-center justify-between text-xs">
+                            <span className="text-slate-400">Progress Proyek</span>
+                            <span className="font-bold text-[#F3D98B]">{proj.progressPercent}%</span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#F3D98B] transition-all duration-500"
+                              style={{ width: `${proj.progressPercent}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Footer Meta */}
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-slate-400">
+                          <div className="flex items-center gap-3">
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="w-3.5 h-3.5 text-sky-400" />
+                              {proj.members.filter((m) => m.status === "ACCEPTED").length} anggota
+                            </span>
+                            <span>•</span>
+                            <span>{proj._count.logbooks} entri logbook</span>
+                          </div>
+                          <span>Dosen: {proj.course.dosen.fullName}</span>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Streak Leaderboard */}
+              <div className="lg:col-span-4 space-y-4">
+                <div className="glass-card rounded-2xl p-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-[#D4AF37]" />
+                      Top Streak Logbook
+                    </h2>
+                    <span className="text-[11px] text-amber-300 font-semibold">Harian</span>
+                  </div>
+
+                  {leaderboard.length === 0 ? (
+                    <p className="text-xs text-slate-400">Belum ada data streak mahasiswa.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {leaderboard.slice(0, 7).map((item, i) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                                i === 0
+                                  ? "bg-[#D4AF37] text-[#050914]"
+                                  : i === 1
+                                    ? "bg-slate-300 text-[#050914]"
+                                    : i === 2
+                                      ? "bg-amber-700 text-white"
+                                      : "bg-white/10 text-slate-300"
+                              }`}
+                            >
+                              {i + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-bold text-white">
+                                {item.fullName}
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                {item.identifier} • {item._count.logbooks} logbook
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0 text-amber-400 font-extrabold text-xs">
+                            <Flame className="w-4 h-4 fill-current" />
+                            {item.streakStatus.activeStreak}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: COURSES */}
+        {activeTab === "COURSES" && (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {courses.map((c) => (
+              <div key={c.id} className="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-2.5 py-1 text-xs font-bold text-[#F3D98B]">
+                      {c.code}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400">{c.semester}</span>
+                  </div>
+                  <h3 className="mt-3 text-lg font-extrabold text-white">{c.name}</h3>
+                  <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">{c.description}</p>
+                </div>
+
+                <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span>
+                      Setiap {c.scheduleDay}, {c.scheduleTime} ({c.totalWeeks} minggu)
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-400">
+                    <span>Dosen: {c.dosen.fullName}</span>
+                    <span className="font-semibold text-sky-300">{c._count.projects} proyek</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* TAB 3: WEEKLY ATTENDANCE */}
+        {activeTab === "ATTENDANCE" && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {user.role === "MAHASISWA" && (
+              <div className="lg:col-span-5">
+                <div className="glass-card rounded-2xl p-6">
+                  <h2 className="text-lg font-extrabold text-white mb-1">
+                    Isi Daftar Hadir Mingguan
+                  </h2>
+                  <p className="text-xs text-slate-400 mb-5">
+                    Catat kehadiranmu sesuai jadwal mata kuliah PjBL setiap minggunya.
+                  </p>
+                  <form onSubmit={handleSubmitAttendance} className="space-y-4">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        Mata Kuliah PjBL
+                      </label>
+                      <select
+                        value={aCourseId}
+                        onChange={(e) => setACourseId(e.target.value)}
+                        required
+                        className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                      >
+                        {courses.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.code} — {c.name} ({c.scheduleDay}, {c.scheduleTime})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                          Pertemuan Minggu Ke-
+                        </label>
+                        <select
+                          value={aWeek}
+                          onChange={(e) => setAWeek(Number(e.target.value))}
+                          className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                        >
+                          {Array.from({ length: 16 }, (_, i) => i + 1).map((w) => (
+                            <option key={w} value={w}>
+                              Minggu ke-{w}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                          Status Kehadiran
+                        </label>
+                        <select
+                          value={aStatus}
+                          onChange={(e) => setAStatus(e.target.value as "HADIR" | "IZIN" | "SAKIT")}
+                          className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                        >
+                          <option value="HADIR">Hadir</option>
+                          <option value="IZIN">Izin</option>
+                          <option value="SAKIT">Sakit</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                        Catatan Kegiatan Pertemuan (Opsional)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={aNotes}
+                        onChange={(e) => setANotes(e.target.value)}
+                        placeholder="Contoh: Presentasi desain Figma dan pembagian task backend..."
+                        className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] hover:brightness-110 transition-all cursor-pointer"
+                    >
+                      Simpan Daftar Hadir
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            <div className={user.role === "MAHASISWA" ? "lg:col-span-7" : "lg:col-span-12"}>
+              <div className="glass-card rounded-2xl p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-white">
+                      {user.role === "MAHASISWA"
+                        ? "Riwayat Kehadiran Saya"
+                        : "Rekap Daftar Hadir Mahasiswa"}
+                    </h2>
+                    <p className="text-xs text-slate-400">Total {attendances.length} catatan kehadiran</p>
+                  </div>
+                  {attendances.length > 0 && (
+                    <button
+                      onClick={exportAttendanceCSV}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-2 text-xs font-bold text-[#F3D98B] hover:bg-[#D4AF37]/20 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" /> Export CSV
+                    </button>
+                  )}
+                </div>
+
+                {attendances.length === 0 ? (
+                  <p className="text-xs text-slate-400 py-6 text-center">
+                    Belum ada catatan daftar hadir.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-white/10 text-slate-400">
+                          <th className="py-2.5 pr-3">Minggu</th>
+                          <th className="py-2.5 pr-3">Mata Kuliah</th>
+                          {user.role !== "MAHASISWA" && <th className="py-2.5 pr-3">Mahasiswa</th>}
+                          <th className="py-2.5 pr-3">Status</th>
+                          <th className="py-2.5 pr-3">Catatan</th>
+                          <th className="py-2.5">Tanggal</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {attendances.map((a) => (
+                          <tr key={a.id} className="hover:bg-white/[0.02]">
+                            <td className="py-3 pr-3 font-bold text-[#F3D98B]">
+                              Minggu {a.weekNumber}
+                            </td>
+                            <td className="py-3 pr-3 font-medium text-white">
+                              {a.course.code} — {a.course.name}
+                            </td>
+                            {user.role !== "MAHASISWA" && (
+                              <td className="py-3 pr-3 text-slate-300">
+                                {a.student.fullName} ({a.student.identifier})
+                              </td>
+                            )}
+                            <td className="py-3 pr-3">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                  a.status === "HADIR"
+                                    ? "bg-emerald-500/20 text-emerald-300"
+                                    : a.status === "IZIN"
+                                      ? "bg-amber-500/20 text-amber-300"
+                                      : "bg-rose-500/20 text-rose-300"
+                                }`}
+                              >
+                                {a.status}
+                              </span>
+                            </td>
+                            <td className="py-3 pr-3 text-slate-400 max-w-xs truncate">
+                              {a.notes || "-"}
+                            </td>
+                            <td className="py-3 text-slate-400">{formatDateId(a.checkedInAt)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: SUPER ADMIN USER MANAGEMENT */}
+        {activeTab === "USERS" && user.role === "SUPER_ADMIN" && (
+          <div className="glass-card rounded-2xl p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-extrabold text-white">Manajemen Akun Kampus</h2>
+              <button
+                onClick={() => setShowUserModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-3.5 py-2 text-xs font-extrabold text-[#050914] cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" /> Tambah Akun
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-white/10 text-slate-400">
+                    <th className="py-2.5 pr-3">Nama Lengkap</th>
+                    <th className="py-2.5 pr-3">NIP / NIM / ID</th>
+                    <th className="py-2.5 pr-3">Role</th>
+                    <th className="py-2.5 pr-3">Prodi</th>
+                    <th className="py-2.5 pr-3">Streak</th>
+                    <th className="py-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {adminUsers.map((u) => (
+                    <tr key={u.id} className="hover:bg-white/[0.02]">
+                      <td className="py-3 pr-3 font-bold text-white">{u.fullName}</td>
+                      <td className="py-3 pr-3 text-slate-300 font-mono">{u.identifier}</td>
+                      <td className="py-3 pr-3">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            u.role === "SUPER_ADMIN"
+                              ? "bg-rose-500/20 text-rose-200"
+                              : u.role === "DOSEN"
+                                ? "bg-[#D4AF37]/20 text-[#F3D98B]"
+                                : "bg-sky-500/20 text-sky-200"
+                          }`}
+                        >
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-3 text-slate-400">{u.department || "-"}</td>
+                      <td className="py-3 pr-3 text-amber-300 font-bold">
+                        {u.role === "MAHASISWA" ? `${u.currentStreak} hari` : "-"}
+                      </td>
+                      <td className="py-3 text-right">
+                        {u.id !== user.id && (
+                          <button
+                            onClick={() => handleDeleteUser(u.id, u.fullName)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1 text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* MODAL: CREATE COURSE (DOSEN / SUPER ADMIN) */}
+      <AnimatePresence>
+        {showCourseModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="glass-card w-full max-w-lg rounded-3xl p-6"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-extrabold text-white">Buat PjBL Mata Kuliah Baru</h3>
+                <button
+                  onClick={() => setShowCourseModal(false)}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <form onSubmit={handleCreateCourse} className="space-y-3.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">Kode MK</label>
+                    <input
+                      required
+                      value={cCode}
+                      onChange={(e) => setCCode(e.target.value)}
+                      placeholder="IF-401"
+                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">Semester</label>
+                    <input
+                      required
+                      value={cSemester}
+                      onChange={(e) => setCSemester(e.target.value)}
+                      placeholder="Ganjil 2026/2027"
+                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Nama Mata Kuliah PjBL
+                  </label>
+                  <input
+                    required
+                    value={cName}
+                    onChange={(e) => setCName(e.target.value)}
+                    placeholder="Pemrograman Web Lanjut"
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">Hari</label>
+                    <select
+                      value={cDay}
+                      onChange={(e) => setCDay(e.target.value)}
+                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    >
+                      {["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"].map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">Jam</label>
+                    <input
+                      required
+                      value={cTime}
+                      onChange={(e) => setCTime(e.target.value)}
+                      placeholder="08:00 - 10:30"
+                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">Minggu</label>
+                    <input
+                      type="number"
+                      min={4}
+                      max={20}
+                      value={cWeeks}
+                      onChange={(e) => setCWeeks(Number(e.target.value))}
+                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Deskripsi & Capaian PjBL
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={cDesc}
+                    onChange={(e) => setCDesc(e.target.value)}
+                    placeholder="Jelaskan ketentuan proyek, deliverables (Drive/Figma/Colab/GitHub), dll."
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] hover:brightness-110 cursor-pointer"
+                >
+                  Simpan Mata Kuliah PjBL
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* MODAL: REGISTER PROJECT (MAHASISWA) */}
+      <AnimatePresence>
+        {showProjectModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="glass-card w-full max-w-lg rounded-3xl p-6"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-extrabold text-white">Daftarkan Judul Proyek PjBL</h3>
+                <button
+                  onClick={() => setShowProjectModal(false)}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <form onSubmit={handleCreateProject} className="space-y-3.5">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Pilih Mata Kuliah PjBL
+                  </label>
+                  <select
+                    required
+                    value={pCourseId}
+                    onChange={(e) => setPCourseId(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  >
+                    {courses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} — {c.name} ({c.dosen.fullName})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(["KELOMPOK", "INDIVIDU"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setPType(t)}
+                      className={`rounded-xl border py-2.5 text-xs font-bold cursor-pointer ${
+                        pType === t
+                          ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3D98B]"
+                          : "border-white/10 bg-white/5 text-slate-400"
+                      }`}
+                    >
+                      {t === "KELOMPOK" ? "Proyek Kelompok" : "Proyek Individu"}
+                    </button>
+                  ))}
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Judul Proyek PjBL
+                  </label>
+                  <input
+                    required
+                    value={pTitle}
+                    onChange={(e) => setPTitle(e.target.value)}
+                    placeholder="Contoh: Aplikasi Smart Parking Kampus Berbasis IoT"
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Deskripsi Singkat Proyek
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={pDesc}
+                    onChange={(e) => setPDesc(e.target.value)}
+                    placeholder="Jelaskan masalah yang diselesaikan, fitur utama, dan teknologi yang dipakai..."
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  />
+                </div>
+
+                {pType === "KELOMPOK" && (
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">
+                      Undang Anggota via NIM (pisahkan dengan koma, opsional)
+                    </label>
+                    <input
+                      value={pMemberNims}
+                      onChange={(e) => setPMemberNims(e.target.value)}
+                      placeholder="Contoh: 220101002, 220101003"
+                      className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    />
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Kamu otomatis menjadi Ketua Kelompok dan tetap bisa mengundang anggota lain nanti.
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] hover:brightness-110 cursor-pointer"
+                >
+                  Daftarkan Proyek Sekarang
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* MODAL: ADMIN CREATE USER */}
+      <AnimatePresence>
+        {showUserModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="glass-card w-full max-w-md rounded-3xl p-6"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-extrabold text-white">Tambah Akun Baru</h3>
+                <button
+                  onClick={() => setShowUserModal(false)}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <form onSubmit={handleAdminCreateUser} className="space-y-3.5">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">Role</label>
+                  <select
+                    value={uRole}
+                    onChange={(e) => setURole(e.target.value as "DOSEN" | "MAHASISWA" | "SUPER_ADMIN")}
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                  >
+                    <option value="MAHASISWA">Mahasiswa</option>
+                    <option value="DOSEN">Dosen</option>
+                    <option value="SUPER_ADMIN">Super Admin</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">Nama Lengkap</label>
+                  <input
+                    required
+                    value={uName}
+                    onChange={(e) => setUName(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">NIP / NIM / ID</label>
+                  <input
+                    required
+                    value={uIdentifier}
+                    onChange={(e) => setUIdentifier(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">Program Studi</label>
+                  <input
+                    value={uDept}
+                    onChange={(e) => setUDept(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">Password</label>
+                  <input
+                    required
+                    type="password"
+                    value={uPass}
+                    onChange={(e) => setUPass(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-[#060B19] px-3 py-2.5 text-sm text-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] py-3 text-sm font-extrabold text-[#050914] cursor-pointer"
+                >
+                  Buat Akun
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

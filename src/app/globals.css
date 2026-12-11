@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy-950: #050914;
+  --color-navy-900: #0a1128;
+  --color-navy-800: #111b38;
+  --color-navy-700: #1a274d;
+  --color-gold-300: #f3d98b;
+  --color-gold-400: #e5c158;
+  --color-gold-500: #d4af37;
+  --color-gold-600: #b8860b;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: radial-gradient(circle at 15% 10%, #132043 0%, #0a1128 45%, #050914 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Gold metallic text utility */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #fff1be 0%, #d4af37 45%, #f3d98b 75%, #b8860b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism Navy Card */
+.glass-card {
+  background: linear-gradient(145deg, rgba(17, 27, 56, 0.82), rgba(10, 17, 40, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+.glass-card-hover {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card-hover:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+  box-shadow: 0 16px 48px -12px rgba(212, 175, 55, 0.16);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060b19;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.55);
+}
