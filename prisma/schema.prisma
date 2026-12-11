@@ -80,7 +80,9 @@ model Course {
   description  String   @db.Text
   scheduleDay  String   // Senin, Selasa, Rabu, Kamis, Jumat, Sabtu
   scheduleTime String   // e.g. "08:00 - 10:30 WIB"
-  totalWeeks   Int      @default(16)
+  totalWeeks   Int      @default(8)
+  startDate    String?  // YYYY-MM-DD (Tanggal mulai PjBL)
+  finalDate    String?  // YYYY-MM-DD (Tanggal final/deadline PjBL)
   joinCode     String   @unique
   isActive     Boolean  @default(true)
   dosenId      String
@@ -121,8 +123,11 @@ model ProjectMember {
   projectId   String
   userId      String
   role        MemberRole   @default(ANGGOTA)
-  status      InviteStatus @default(PENDING)
-  invitedAt   DateTime     @default(now())
+  status          InviteStatus @default(PENDING)
+  currentStreak   Int          @default(0) // Streak khusus PjBL ini
+  longestStreak   Int          @default(0) // Rekor streak selama PjBL ini berlangsung
+  lastLogbookDate String?      // YYYY-MM-DD (berhenti bertambah setelah finalDate)
+  invitedAt       DateTime     @default(now())
   respondedAt DateTime?
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)

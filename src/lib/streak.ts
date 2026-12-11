@@ -113,3 +113,23 @@ export function getEffectiveStreakStatus(
     tierLabel,
   };
 }
+
+export function isAfterFinalDate(
+  finalDate: string | null | undefined,
+  todayStr: string = getJakartaDateString()
+): boolean {
+  if (!finalDate) return false;
+  return todayStr > finalDate;
+}
+
+export function getDaysUntilFinal(
+  finalDate: string | null | undefined,
+  todayStr: string = getJakartaDateString()
+): number | null {
+  if (!finalDate) return null;
+  const t = new Date(`${todayStr}T00:00:00Z`).getTime();
+  const f = new Date(`${finalDate}T00:00:00Z`).getTime();
+  if (Number.isNaN(t) || Number.isNaN(f)) return null;
+  return Math.ceil((f - t) / (1000 * 60 * 60 * 24));
+}
+

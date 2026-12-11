@@ -3,7 +3,12 @@ import { z } from "zod";
 import { InviteStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { computeNextStreak, getEffectiveStreakStatus, getJakartaDateString } from "@/lib/streak";
+import {
+  computeNextStreak,
+  getEffectiveStreakStatus,
+  getJakartaDateString,
+  isAfterFinalDate,
+} from "@/lib/streak";
 import { detectLinkPlatform } from "@/lib/smart-links";
 
 const linkItemSchema = z.object({
@@ -29,12 +34,18 @@ export async function POST(
 
   const { id: projectId } = await context.params;
 
-  // Verify user is an ACCEPTED member of this project
-  const membership = await prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId: session.userId } },
-  });
+  // Verify user is an ACCEPTED member of this project + load course finalDate
+  const [membership, project] = await Promise.all([
+    prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId, userId: session.userId } },
+    }),
+    prisma.project.findUnique({
+      where: { id: projectId },
+      include: { course: { select: { finalDate: true, totalWeeks: true } } },
+    }),
+  ]);
 
-  if (!membership || membership.status !== InviteStatus.ACCEPTED) {
+  if (!membership || membership.status !== InviteStatus.ACCEPTED || !project) {
     return NextResponse.json(
       { error: "Hanya anggota proyek yang sudah bergabung yang bisa mengisi logbook." },
       { status: 403 }
@@ -66,12 +77,37 @@ export async function POST(
     return NextResponse.json({ error: "User tidak ditemukan." }, { status: 404 });
   }
 
-  const nextStreak = computeNextStreak(
-    currentUser.currentStreak,
-    currentUser.longestStreak,
-    currentUser.lastLogbookDate,
-    todayStr
-  );
+  const streakFrozen = isAfterFinalDate(project.course.finalDate, todayStr);
+
+  // Per-project streak (only advances up to the PjBL finalDate, then preserved in history)
+  const nextProjectStreak = streakFrozen
+    ? {
+        currentStreak: membership.currentStreak,
+        longestStreak: membership.longestStreak,
+        lastLogbookDate: membership.lastLogbookDate,
+        incremented: false,
+      }
+    : computeNextStreak(
+        membership.currentStreak,
+        membership.longestStreak,
+        membership.lastLogbookDate,
+        todayStr
+      );
+
+  // User global streak
+  const nextUserStreak = streakFrozen
+    ? {
+        currentStreak: currentUser.currentStreak,
+        longestStreak: currentUser.longestStreak,
+        lastLogbookDate: currentUser.lastLogbookDate,
+        incremented: false,
+      }
+    : computeNextStreak(
+        currentUser.currentStreak,
+        currentUser.longestStreak,
+        currentUser.lastLogbookDate,
+        todayStr
+      );
 
   const [entry] = await prisma.$transaction([
     prisma.logbookEntry.create({
@@ -102,12 +138,20 @@ export async function POST(
       where: { id: projectId },
       data: { progressPercent: progress },
     }),
+    prisma.projectMember.update({
+      where: { id: membership.id },
+      data: {
+        currentStreak: nextProjectStreak.currentStreak,
+        longestStreak: nextProjectStreak.longestStreak,
+        lastLogbookDate: nextProjectStreak.lastLogbookDate,
+      },
+    }),
     prisma.user.update({
       where: { id: session.userId },
       data: {
-        currentStreak: nextStreak.currentStreak,
-        longestStreak: nextStreak.longestStreak,
-        lastLogbookDate: nextStreak.lastLogbookDate,
+        currentStreak: nextUserStreak.currentStreak,
+        longestStreak: nextUserStreak.longestStreak,
+        lastLogbookDate: nextUserStreak.lastLogbookDate,
       },
     }),
   ]);
@@ -116,10 +160,12 @@ export async function POST(
     {
       entry,
       streak: {
-        ...nextStreak,
+        ...nextProjectStreak,
+        frozen: streakFrozen,
+        finalDate: project.course.finalDate,
         status: getEffectiveStreakStatus(
-          nextStreak.currentStreak,
-          nextStreak.lastLogbookDate
+          nextProjectStreak.currentStreak,
+          nextProjectStreak.lastLogbookDate
         ),
       },
     },

@@ -269,13 +269,13 @@ export default function HomePage() {
 
             <div className="bento-card-dark rounded-3xl px-6 py-5 flex items-center justify-between">
               <div>
-                <div className="text-xs font-medium text-slate-400">Absensi &amp; Review Dosen</div>
+                <div className="text-xs font-medium text-slate-400">Durasi PjBL &amp; Absensi</div>
                 <div className="text-sm font-bold text-white mt-0.5 flex items-center gap-1.5">
                   <CalendarCheck className="w-4 h-4 text-[#D4FF4F]" />
-                  Terjadwal &amp; Export CSV
+                  Fleksibel (8–16+ Pekan) &amp; CSV
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-[#D4FF4F]">16 Mgg</div>
+              <div className="text-xl font-extrabold text-[#D4FF4F]">Fleksibel</div>
             </div>
           </div>
         </div>

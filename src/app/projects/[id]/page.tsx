@@ -83,12 +83,18 @@ interface ProjectDetail {
     name: string;
     scheduleDay: string;
     scheduleTime: string;
+    totalWeeks: number;
+    startDate?: string | null;
+    finalDate?: string | null;
     dosen: { id: string; fullName: string; identifier: string };
   };
   members: {
     id: string;
     role: "KETUA" | "ANGGOTA";
     status: "PENDING" | "ACCEPTED" | "REJECTED";
+    currentStreak: number;
+    longestStreak: number;
+    lastLogbookDate?: string | null;
     user: {
       id: string;
       fullName: string;
@@ -141,6 +147,8 @@ export default function ProjectDetailPage({
     currentStreak: number;
     tierLabel: string;
     incremented: boolean;
+    frozen?: boolean;
+    finalDate?: string | null;
   } | null>(null);
 
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -236,6 +244,8 @@ export default function ProjectDetailPage({
           currentStreak: data.streak.currentStreak,
           tierLabel: data.streak.status?.tierLabel || "Active Streak",
           incremented: data.streak.incremented,
+          frozen: data.streak.frozen,
+          finalDate: data.streak.finalDate,
         });
       }
       await loadData();
@@ -447,9 +457,11 @@ export default function ProjectDetailPage({
                 {streakPopup.currentStreak} Hari Streak!
               </h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                {streakPopup.incremented
-                  ? "Luar biasa! Logbook harianmu berhasil menyalakan api streak hari ini. Pertahankan konsistensi besok!"
-                  : "Logbook baru tersimpan! Api streak hari ini tetap menyala kuat."}
+                {streakPopup.frozen
+                  ? `PjBL ini telah melewati hari final (${streakPopup.finalDate}). Rekor streak finalmu tetap tersimpan permanen di riwayat!`
+                  : streakPopup.incremented
+                    ? "Luar biasa! Logbook harianmu berhasil menyalakan api streak hari ini. Pertahankan konsistensi sampai hari final PjBL!"
+                    : "Logbook baru tersimpan! Api streak hari ini tetap menyala kuat."}
               </p>
               <button
                 onClick={() => setStreakPopup(null)}
@@ -482,8 +494,13 @@ export default function ProjectDetailPage({
                   {project.type === "KELOMPOK" ? "Proyek Kelompok" : "Proyek Individu"}
                 </span>
                 <span className="text-xs text-white/85">
-                  Jadwal: {project.course.scheduleDay}, {project.course.scheduleTime}
+                  Jadwal: {project.course.scheduleDay}, {project.course.scheduleTime} • {project.course.totalWeeks} pekan
                 </span>
+                {project.course.finalDate && (
+                  <span className="rounded-full bg-[#111318]/75 border border-white/20 px-3 py-1 text-xs font-bold text-[#D4FF4F]">
+                    Final PjBL: {formatDateId(project.course.finalDate)}
+                  </span>
+                )}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{project.title}</h1>
               <p className="text-sm text-white/85 leading-relaxed">{project.description}</p>
@@ -960,8 +977,12 @@ export default function ProjectDetailPage({
                               ? "Menunggu"
                               : "Ditolak"}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-orange-500">
-                          <Flame className="w-3 h-3 fill-current" /> {m.user.currentStreak} hari
+                        <span
+                          className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-orange-500"
+                          title={`Rekor streak di PjBL ini: ${Math.max(m.currentStreak || 0, m.longestStreak || 0)} hari`}
+                        >
+                          <Flame className="w-3 h-3 fill-current" />{" "}
+                          {Math.max(m.currentStreak || 0, m.longestStreak || 0)} hari
                         </span>
                       </div>
                       {isLeader && m.role !== "KETUA" && (

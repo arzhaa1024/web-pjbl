@@ -40,6 +40,8 @@ interface CourseItem {
   scheduleDay: string;
   scheduleTime: string;
   totalWeeks: number;
+  startDate?: string | null;
+  finalDate?: string | null;
   joinCode: string;
   dosen: { id: string; fullName: string; identifier: string };
   _count: { projects: number; attendances: number };
@@ -49,6 +51,9 @@ interface ProjectMemberItem {
   id: string;
   role: "KETUA" | "ANGGOTA";
   status: "PENDING" | "ACCEPTED" | "REJECTED";
+  currentStreak: number;
+  longestStreak: number;
+  lastLogbookDate?: string | null;
   user: {
     id: string;
     fullName: string;
@@ -70,6 +75,9 @@ interface ProjectItem {
     name: string;
     scheduleDay: string;
     scheduleTime: string;
+    totalWeeks: number;
+    startDate?: string | null;
+    finalDate?: string | null;
     dosen: { id: string; fullName: string };
   };
   leader: { id: string; fullName: string; identifier: string };
@@ -147,7 +155,9 @@ export default function DashboardPage() {
   const [cSemester, setCSemester] = useState("Ganjil 2026/2027");
   const [cDay, setCDay] = useState("Senin");
   const [cTime, setCTime] = useState("08:00 - 10:30 WIB");
-  const [cWeeks, setCWeeks] = useState(16);
+  const [cWeeks, setCWeeks] = useState(8);
+  const [cStartDate, setCStartDate] = useState("");
+  const [cFinalDate, setCFinalDate] = useState("");
   const [cDesc, setCDesc] = useState("");
 
   const [pCourseId, setPCourseId] = useState("");
@@ -237,6 +247,8 @@ export default function DashboardPage() {
         scheduleDay: cDay,
         scheduleTime: cTime,
         totalWeeks: Number(cWeeks),
+        startDate: cStartDate || null,
+        finalDate: cFinalDate || null,
         description: cDesc,
       }),
     });
@@ -249,6 +261,8 @@ export default function DashboardPage() {
     setShowCourseModal(false);
     setCCode("");
     setCName("");
+    setCStartDate("");
+    setCFinalDate("");
     setCDesc("");
     loadAllData();
   }
@@ -410,6 +424,10 @@ export default function DashboardPage() {
           p.members.some((m) => m.user.id === user.id && m.status === "ACCEPTED")
         )
       : projects;
+
+  const selectedAttendanceCourse = courses.find((c) => c.id === aCourseId);
+  const attendanceTotalWeeks = selectedAttendanceCourse?.totalWeeks || 8;
+  const todayJakarta = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-16 text-[#111318]">
@@ -653,15 +671,47 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-3">
                             <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
                               <Users className="w-3.5 h-3.5 text-[#0B74DE]" />
                               {proj.members.filter((m) => m.status === "ACCEPTED").length} anggota
                             </span>
                             <span>•</span>
-                            <span>{proj._count.logbooks} entri logbook</span>
+                            <span>{proj._count.logbooks} logbook</span>
+                            <span>•</span>
+                            <span className="font-semibold text-slate-700">
+                              {proj.course.totalWeeks} pekan
+                            </span>
+                            {proj.course.finalDate && (
+                              <>
+                                <span>•</span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    todayJakarta > proj.course.finalDate
+                                      ? "bg-[#111318] text-[#D4FF4F]"
+                                      : "bg-sky-50 text-[#0B74DE]"
+                                  }`}
+                                >
+                                  {todayJakarta > proj.course.finalDate
+                                    ? `Final Selesai (${formatDateId(proj.course.finalDate)})`
+                                    : `Final: ${formatDateId(proj.course.finalDate)}`}
+                                </span>
+                              </>
+                            )}
                           </div>
-                          <span>Dosen: {proj.course.dosen.fullName}</span>
+                          {(() => {
+                            const myMem = proj.members.find((m) => m.user.id === user.id);
+                            if (myMem) {
+                              const best = Math.max(myMem.currentStreak || 0, myMem.longestStreak || 0);
+                              return (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[11px] font-extrabold text-orange-600">
+                                  <Flame className="w-3.5 h-3.5 fill-current" />
+                                  Riwayat Streak: {best} hari
+                                </span>
+                              );
+                            }
+                            return <span>Dosen: {proj.course.dosen.fullName}</span>;
+                          })()}
                         </div>
                       </div>
                     ))}
@@ -807,9 +857,14 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-2 font-semibold">
                     <Clock className="w-3.5 h-3.5 text-[#0B74DE]" />
                     <span>
-                      Setiap {c.scheduleDay}, {c.scheduleTime} ({c.totalWeeks} minggu)
+                      Setiap {c.scheduleDay}, {c.scheduleTime} ({c.totalWeeks} pekan)
                     </span>
                   </div>
+                  {c.finalDate && (
+                    <div className="text-[11px] font-bold text-[#0B74DE]">
+                      Target Final PjBL: {formatDateId(c.finalDate)}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-slate-500">
                     <span>Dosen: {c.dosen.fullName}</span>
                     <span className="rounded-full bg-[#D4FF4F] px-2.5 py-0.5 font-extrabold text-[#111318]">
@@ -848,13 +903,16 @@ export default function DashboardPage() {
                       </label>
                       <select
                         value={aCourseId}
-                        onChange={(e) => setACourseId(e.target.value)}
+                        onChange={(e) => {
+                          setACourseId(e.target.value);
+                          setAWeek(1);
+                        }}
                         required
                         className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
                       >
                         {courses.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.code} — {c.name} ({c.scheduleDay}, {c.scheduleTime})
+                            {c.code} — {c.name} ({c.totalWeeks} pekan • {c.scheduleDay})
                           </option>
                         ))}
                       </select>
@@ -863,16 +921,16 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                          Pertemuan Minggu Ke-
+                          Pertemuan Pekan Ke-
                         </label>
                         <select
                           value={aWeek}
                           onChange={(e) => setAWeek(Number(e.target.value))}
                           className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                         >
-                          {Array.from({ length: 16 }, (_, i) => i + 1).map((w) => (
+                          {Array.from({ length: attendanceTotalWeeks }, (_, i) => i + 1).map((w) => (
                             <option key={w} value={w}>
-                              Minggu ke-{w}
+                              Pekan ke-{w}
                             </option>
                           ))}
                         </select>
@@ -894,13 +952,13 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    {/* Visual 16-Week Quick Picker Grid */}
+                    {/* Dynamic Flexible-Week Quick Picker Grid */}
                     <div>
                       <div className="mb-1.5 text-[11px] font-bold text-slate-500">
-                        Status Minggu 1–16 (klik nomor minggu untuk memilih):
+                        Status Pekan 1–{attendanceTotalWeeks} (durasi fleksibel mata kuliah ini):
                       </div>
                       <div className="grid grid-cols-8 gap-1.5">
-                        {Array.from({ length: 16 }, (_, i) => i + 1).map((w) => {
+                        {Array.from({ length: attendanceTotalWeeks }, (_, i) => i + 1).map((w) => {
                           const existing = attendances.find(
                             (a) => a.course.id === aCourseId && a.weekNumber === w
                           );
@@ -921,7 +979,7 @@ export default function DashboardPage() {
                                         ? "bg-rose-50 text-rose-700 border-rose-200"
                                         : "bg-[#F4F6F9] text-slate-500 border-slate-200 hover:border-slate-400"
                               }`}
-                              title={existing ? `Minggu ${w}: ${existing.status}` : `Minggu ${w}: Belum diisi`}
+                              title={existing ? `Pekan ${w}: ${existing.status}` : `Pekan ${w}: Belum diisi`}
                             >
                               {w}
                             </button>
@@ -1178,14 +1236,55 @@ export default function DashboardPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-700">Minggu</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Durasi (Pekan)</label>
                     <input
                       type="number"
-                      min={4}
-                      max={20}
+                      min={1}
+                      max={52}
                       value={cWeeks}
                       onChange={(e) => setCWeeks(Number(e.target.value))}
                       className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-slate-500 mr-1">Preset cepat:</span>
+                  {[4, 6, 8, 12, 16].map((pw) => (
+                    <button
+                      key={pw}
+                      type="button"
+                      onClick={() => setCWeeks(pw)}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold cursor-pointer ${
+                        cWeeks === pw
+                          ? "bg-[#111318] text-[#D4FF4F]"
+                          : "bg-[#F4F6F9] text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {pw} pekan
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
+                      Tanggal Mulai PjBL
+                    </label>
+                    <input
+                      type="date"
+                      value={cStartDate}
+                      onChange={(e) => setCStartDate(e.target.value)}
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
+                      Tanggal Final PjBL (Batas Streak)
+                    </label>
+                    <input
+                      type="date"
+                      value={cFinalDate}
+                      onChange={(e) => setCFinalDate(e.target.value)}
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
                 </div>

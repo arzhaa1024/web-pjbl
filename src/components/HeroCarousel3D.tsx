@@ -98,11 +98,11 @@ const CARDS: ShowcaseCard[] = [
     render: () => (
       <div className="h-full rounded-2xl bg-white/95 p-5 text-[#111318] shadow-2xl border border-white flex flex-col justify-between">
         <div>
-          <div className="text-[11px] font-bold text-slate-400">Daftar Hadir</div>
-          <div className="mt-1 text-2xl font-extrabold text-[#111318]">16 Minggu</div>
+          <div className="text-[11px] font-bold text-slate-400">Durasi PjBL &amp; Absensi</div>
+          <div className="mt-1 text-2xl font-extrabold text-[#111318]">Fleksibel</div>
         </div>
         <div className="inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-          <CheckCircle2 className="w-3 h-3" /> Matriks &amp; Export CSV
+          <CheckCircle2 className="w-3 h-3" /> 8–16+ Pekan &amp; Export CSV
         </div>
       </div>
     ),

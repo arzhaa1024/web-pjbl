@@ -6,7 +6,7 @@ import { getSession } from "@/lib/auth";
 
 const attendanceSchema = z.object({
   courseId: z.string().min(1, "Mata kuliah wajib dipilih"),
-  weekNumber: z.number().int().min(1).max(20),
+  weekNumber: z.number().int().min(1).max(52),
   status: z.enum(["HADIR", "IZIN", "SAKIT"]).default("HADIR"),
   notes: z.string().optional(),
 });
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
     orderBy: [{ weekNumber: "desc" }, { checkedInAt: "desc" }],
     include: {
       course: {
-        select: { id: true, code: true, name: true, scheduleDay: true, scheduleTime: true },
+        select: { id: true, code: true, name: true, scheduleDay: true, scheduleTime: true, totalWeeks: true },
       },
       student: { select: { id: true, fullName: true, identifier: true } },
     },
@@ -69,6 +69,13 @@ export async function POST(req: Request) {
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course) {
     return NextResponse.json({ error: "Mata kuliah tidak ditemukan." }, { status: 404 });
+  }
+
+  if (weekNumber > course.totalWeeks) {
+    return NextResponse.json(
+      { error: `Mata kuliah ini hanya berlangsung ${course.totalWeeks} pekan.` },
+      { status: 400 }
+    );
   }
 
   const attendance = await prisma.attendance.upsert({

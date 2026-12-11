@@ -12,7 +12,9 @@ const createCourseSchema = z.object({
   description: z.string().min(5, "Deskripsi PjBL wajib diisi"),
   scheduleDay: z.string().min(3, "Hari jadwal wajib dipilih"),
   scheduleTime: z.string().min(3, "Jam jadwal wajib diisi"),
-  totalWeeks: z.number().int().min(4).max(20).optional().default(16),
+  totalWeeks: z.number().int().min(1, "Minimal 1 pekan").max(52, "Maksimal 52 pekan").optional().default(8),
+  startDate: z.string().optional().nullable(),
+  finalDate: z.string().optional().nullable(),
 });
 
 export async function GET() {
@@ -54,7 +56,9 @@ export async function POST(req: Request) {
   const body = await req.json();
   const parsed = createCourseSchema.safeParse({
     ...body,
-    totalWeeks: body.totalWeeks ? Number(body.totalWeeks) : 16,
+    totalWeeks: body.totalWeeks ? Number(body.totalWeeks) : 8,
+    startDate: body.startDate ? String(body.startDate).trim() : null,
+    finalDate: body.finalDate ? String(body.finalDate).trim() : null,
   });
 
   if (!parsed.success) {
