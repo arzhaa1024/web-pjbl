@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "PjBL.id — Jurusan Teknik Informatika dan Komputer",
   description:
-    "Platform pemantauan Project-Based Learning (PjBL) khusus Jurusan Teknik Informatika dan Komputer (Prodi Teknik Komputer dan Jaringan & Teknik Multimedia dan Komputer).",
+    "Platform pemantauan Project-Based Learning (PjBL) khusus Jurusan Teknik Informatika dan Komputer (Prodi Teknik Komputer dan Jaringan & Teknik Multimedia dan Jaringan).",
 };
 
 export default function RootLayout({

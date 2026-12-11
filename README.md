@@ -2,7 +2,7 @@
 
 # PjBL.id — Jurusan Teknik Informatika dan Komputer
 
-**Platform web resmi Jurusan Teknik Informatika dan Komputer (Program Studi Teknik Komputer dan Jaringan & Teknik Multimedia dan Komputer) untuk pemantauan *Project-Based Learning (PjBL)*.**
+**Platform web resmi Jurusan Teknik Informatika dan Komputer (Program Studi Teknik Komputer dan Jaringan & Teknik Multimedia dan Jaringan) untuk pemantauan *Project-Based Learning (PjBL)*.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-15_App_Router-0B74DE?style=for-the-badge&logo=nextdotjs&logoColor=D4FF4F)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-0B74DE?style=for-the-badge&logo=typescript&logoColor=D4FF4F)](https://www.typescriptlang.org/)

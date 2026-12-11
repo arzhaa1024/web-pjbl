@@ -23,6 +23,7 @@ import {
   Monitor,
 } from "lucide-react";
 import { BrandMark } from "@/components/Navbar";
+import { HeroCarousel3D } from "@/components/HeroCarousel3D";
 import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
 
 type AuthMode = "LOGIN" | "REGISTER";
@@ -121,7 +122,7 @@ export default function HomePage() {
             <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base text-white/90 leading-relaxed">
               Platform resmi <strong>{JURUSAN_NAME}</strong> (Prodi{" "}
               <strong>Teknik Komputer dan Jaringan</strong> &amp;{" "}
-              <strong>Teknik Multimedia dan Komputer</strong>) untuk logbook harian, Smart Link
+              <strong>Teknik Multimedia dan Jaringan</strong>) untuk logbook harian, Smart Link
               Resource Vault, absensi mingguan, dan Streak Api.
             </p>
 
@@ -147,98 +148,13 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 3D Curved Floating Showcase Cards */}
-          <div
-            className="relative z-10 mx-auto mt-12 sm:mt-16 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-center"
-            style={{ perspective: "1200px" }}
-          >
-            {/* Card 1 */}
-            <div
-              className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-2xl border border-white transition-transform duration-300 hover:scale-105"
-              style={{ transform: "rotateY(16deg) translateY(8px)" }}
-            >
-              <div className="text-[11px] font-bold text-slate-400">Progress Proyek</div>
-              <div className="mt-1 text-2xl font-extrabold text-[#111318]">85%</div>
-              <div className="mt-3 flex items-end gap-1.5 h-16">
-                {[35, 50, 45, 68, 74, 85].map((h, i) => (
-                  <div
-                    key={i}
-                    className="flex-1 rounded-t-md bg-gradient-to-t from-[#0B74DE] to-sky-300"
-                    style={{ height: `${h}%` }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div
-              className="rounded-2xl bg-white/95 p-4 text-[#111318] shadow-2xl border border-white transition-transform duration-300 hover:scale-105"
-              style={{ transform: "rotateY(7deg)" }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500">Smart Resource Vault</span>
-                <FolderGit2 className="w-4 h-4 text-[#0B74DE]" />
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {["Google Drive", "Figma", "Colab", "GitHub", "Canva"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full bg-[#F4F6F9] border border-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-3 text-[10px] font-semibold text-[#0B74DE]">
-                Auto-deteksi 14+ platform link
-              </div>
-            </div>
-
-            {/* Center Dark Contrast Card */}
-            <div className="rounded-2xl bg-[#111318] p-5 text-white shadow-2xl border border-white/15 scale-[1.04] transition-transform duration-300 hover:scale-[1.07]">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#D4FF4F]">
-                <Sparkles className="w-3.5 h-3.5" />
-                All-in-One PjBL
-              </div>
-              <p className="mt-2.5 text-sm font-bold leading-snug text-white">
-                Kolaborasi <span className="text-[#D4FF4F]">Dosen &amp; Mahasiswa</span> dengan
-                Logbook Harian, Review Instan, dan Absensi.
-              </p>
-              <div className="mt-3 text-[11px] text-slate-400">TKJ &amp; TMK • JTIK</div>
-            </div>
-
-            {/* Card 4 - Streak Api */}
-            <div
-              className="rounded-2xl bg-[#0B74DE]/55 border border-white/40 backdrop-blur-md p-4 text-white shadow-2xl transition-transform duration-300 hover:scale-105"
-              style={{ transform: "rotateY(-7deg)" }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-white/90">Streak Api Harian</span>
-                <Flame className="w-5 h-5 text-[#D4FF4F] fill-[#D4FF4F]" />
-              </div>
-              <div className="mt-2 text-2xl font-extrabold">15 Hari</div>
-              <p className="mt-1 text-[11px] text-white/90 leading-snug">
-                Api menyala otomatis saat rutin mengisi logbook setiap hari!
-              </p>
-            </div>
-
-            {/* Card 5 */}
-            <div
-              className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-2xl border border-white transition-transform duration-300 hover:scale-105"
-              style={{ transform: "rotateY(-16deg) translateY(8px)" }}
-            >
-              <div className="text-[11px] font-bold text-slate-400">Daftar Hadir</div>
-              <div className="mt-1 text-2xl font-extrabold text-[#111318]">16 Minggu</div>
-              <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-                <CheckCircle2 className="w-3 h-3" /> Matriks &amp; Export CSV
-              </div>
-            </div>
-          </div>
+          {/* 3D Interactive Curved Showcase Carousel (9 cards, drag/click/arrows) */}
+          <HeroCarousel3D />
 
           {/* Rating Strip */}
-          <div className="mt-10 flex flex-col items-center justify-center gap-1.5 text-center">
+          <div className="mt-8 flex flex-col items-center justify-center gap-1.5 text-center">
             <span className="text-xs font-semibold text-white/90">
-              Khusus {JURUSAN_NAME} • TKJ &amp; TMK
+              Khusus {JURUSAN_NAME} • TKJ &amp; TMJ
             </span>
             <div className="flex items-center gap-1 text-[#D4FF4F]">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -380,7 +296,7 @@ export default function HomePage() {
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Khusus Dosen, Mahasiswa Prodi <strong>Teknik Komputer dan Jaringan</strong> serta{" "}
-                <strong>Teknik Multimedia dan Komputer</strong>, dan Super Admin jurusan.
+                <strong>Teknik Multimedia dan Jaringan</strong>, dan Super Admin jurusan.
               </p>
 
               {/* Official JTIK Access Highlights */}
