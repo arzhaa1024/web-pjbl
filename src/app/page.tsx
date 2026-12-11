@@ -329,207 +329,254 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Form Card */}
-            <div className="lg:col-span-7">
-              <div className="bento-card rounded-3xl p-6 sm:p-8">
-                {/* Toggle Login / Register */}
-                <div className="mb-6 grid grid-cols-2 rounded-full bg-[#F4F6F9] p-1 border border-slate-200">
-                  <button
+            {/* Right Form Card (Animated Interactive Auth Portal) */}
+            <div className="lg:col-span-7 relative">
+              {/* Dynamic Ambient Glow Behind Card */}
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  background:
+                    mode === "LOGIN"
+                      ? "radial-gradient(circle at 25% 20%, rgba(11,116,222,0.28), transparent 60%), radial-gradient(circle at 80% 85%, rgba(212,255,79,0.18), transparent 55%)"
+                      : "radial-gradient(circle at 75% 20%, rgba(212,255,79,0.25), transparent 60%), radial-gradient(circle at 20% 85%, rgba(56,189,248,0.25), transparent 55%)",
+                }}
+                transition={{ duration: 0.6 }}
+                className="pointer-events-none absolute -inset-3 rounded-[36px] blur-2xl"
+              />
+
+              <motion.div
+                layout
+                transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                className="bento-card relative overflow-hidden rounded-3xl p-6 sm:p-8"
+              >
+                {/* Animated Sliding Toggle: Login / Register */}
+                <div className="relative mb-6 grid grid-cols-2 rounded-full bg-[#F4F6F9] p-1 border border-slate-200 select-none">
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ x: mode === "LOGIN" ? "0%" : "100%" }}
+                    transition={{ type: "spring", stiffness: 460, damping: 32 }}
+                    className="pointer-events-none absolute left-1 top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-[#0B74DE] shadow-md shadow-sky-600/25"
+                  />
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => {
                       setMode("LOGIN");
                       setError(null);
                     }}
-                    className={`rounded-full py-2.5 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`relative z-10 rounded-full py-2.5 text-xs font-extrabold uppercase tracking-wider transition-colors duration-200 cursor-pointer ${
                       mode === "LOGIN"
-                        ? "bg-[#111318] text-white shadow-sm"
+                        ? "text-white"
                         : "text-slate-500 hover:text-[#111318]"
                     }`}
                   >
                     {t("tabLogin")}
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => {
                       setMode("REGISTER");
                       setError(null);
                     }}
-                    className={`rounded-full py-2.5 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`relative z-10 rounded-full py-2.5 text-xs font-extrabold uppercase tracking-wider transition-colors duration-200 cursor-pointer ${
                       mode === "REGISTER"
-                        ? "bg-[#111318] text-white shadow-sm"
+                        ? "text-white"
                         : "text-slate-500 hover:text-[#111318]"
                     }`}
                   >
                     {t("tabRegister")}
-                  </button>
+                  </motion.button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <AnimatePresence mode="wait">
-                    {mode === "REGISTER" && (
-                      <motion.div
-                        key="role-picker"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="grid grid-cols-2 gap-2.5"
-                      >
-                        {(["MAHASISWA", "DOSEN"] as const).map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => setRole(r)}
-                            className={`flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                              role === r
-                                ? "border-[#0B74DE] bg-sky-50 text-[#0B74DE]"
-                                : "border-slate-200 bg-white text-slate-500 hover:text-[#111318]"
-                            }`}
-                          >
-                            <CheckCircle2
-                              className={`w-4 h-4 ${role === r ? "opacity-100" : "opacity-30"}`}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={mode}
+                      initial={{ opacity: 0, x: mode === "REGISTER" ? 22 : -22 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: mode === "REGISTER" ? -22 : 22 }}
+                      transition={{ duration: 0.26, ease: "easeOut" }}
+                      className="space-y-4"
+                    >
+                      {mode === "REGISTER" && (
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {(["MAHASISWA", "DOSEN"] as const).map((r) => (
+                            <motion.button
+                              key={r}
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.96 }}
+                              onClick={() => setRole(r)}
+                              className={`flex items-center justify-center gap-2 rounded-2xl border py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                                role === r
+                                  ? "border-[#0B74DE] bg-sky-50 text-[#0B74DE] shadow-sm"
+                                  : "border-slate-200 bg-white text-slate-500 hover:text-[#111318]"
+                              }`}
+                            >
+                              <CheckCircle2
+                                className={`w-4 h-4 transition-transform ${
+                                  role === r ? "opacity-100 scale-110" : "opacity-30 scale-95"
+                                }`}
+                              />
+                              {r === "MAHASISWA" ? "Mahasiswa (NIM)" : "Dosen (NIP)"}
+                            </motion.button>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className={mode === "REGISTER" ? "grid grid-cols-1 gap-4 sm:grid-cols-2" : ""}>
+                        {mode === "REGISTER" && (
+                          <div>
+                            <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                              {t("labelFullName")}
+                            </label>
+                            <div className="relative group">
+                              <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 transition-colors group-focus-within:text-[#0B74DE]" />
+                              <input
+                                type="text"
+                                required
+                                value={fullName}
+                                onChange={(e) => setFullName(e.target.value)}
+                                placeholder="Arzha Pratama"
+                                className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 transition-all focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/20"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                            {mode === "REGISTER"
+                              ? role === "DOSEN"
+                                ? t("labelNip")
+                                : t("labelNim")
+                              : t("labelIdAll")}
+                          </label>
+                          <div className="relative group">
+                            <IdCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 transition-colors group-focus-within:text-[#0B74DE]" />
+                            <input
+                              type="text"
+                              required
+                              value={identifier}
+                              onChange={(e) => setIdentifier(e.target.value)}
+                              placeholder={
+                                mode === "REGISTER" && role === "DOSEN"
+                                  ? "198504122010121001"
+                                  : "47125002"
+                              }
+                              className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 transition-all focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/20"
                             />
-                            {r === "MAHASISWA" ? "Mahasiswa (NIM)" : "Dosen (NIP)"}
-                          </button>
-                        ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {mode === "REGISTER" && (
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                            {t("labelProdi")} ({JURUSAN_NAME})
+                          </label>
+                          <div className="relative group">
+                            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 transition-colors group-focus-within:text-[#0B74DE]" />
+                            <select
+                              value={department}
+                              onChange={(e) => setDepartment(e.target.value)}
+                              className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] transition-all focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/20"
+                            >
+                              {STUDY_PROGRAMS.map((prodi) => (
+                                <option key={prodi} value={prodi}>
+                                  {prodi}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      )}
+
+                      {mode === "REGISTER" && (
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                            {t("labelPhone")}
+                          </label>
+                          <div className="relative group">
+                            <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 transition-colors group-focus-within:text-[#0B74DE]" />
+                            <input
+                              type="tel"
+                              required
+                              value={phone}
+                              onChange={(e) => setPhone(e.target.value)}
+                              placeholder="Contoh: 081234567890"
+                              className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 transition-all focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/20"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          {t("labelPassword")}
+                        </label>
+                        <div className="relative group">
+                          <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 transition-colors group-focus-within:text-[#0B74DE]" />
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder={t("placeholderPass")}
+                            className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-11 text-sm text-[#111318] placeholder:text-slate-400 transition-all focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/20"
+                          />
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.85 }}
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                            title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#111318] transition-colors cursor-pointer"
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </motion.button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+
+                  <AnimatePresence>
+                    {error && (
+                      <motion.div
+                        key={error}
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0, x: [0, -6, 6, -4, 4, 0] }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.35 }}
+                        className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+                      >
+                        {error}
                       </motion.div>
                     )}
                   </AnimatePresence>
 
-                  <div className={mode === "REGISTER" ? "grid grid-cols-1 gap-4 sm:grid-cols-2" : ""}>
-                    {mode === "REGISTER" && (
-                      <div>
-                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                          {t("labelFullName")}
-                        </label>
-                        <div className="relative">
-                          <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                          <input
-                            type="text"
-                            required
-                            value={fullName}
-                            onChange={(e) => setFullName(e.target.value)}
-                            placeholder="Arzha Pratama"
-                            className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                        {mode === "REGISTER"
-                          ? role === "DOSEN"
-                            ? t("labelNip")
-                            : t("labelNim")
-                          : t("labelIdAll")}
-                      </label>
-                      <div className="relative">
-                        <IdCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <input
-                          type="text"
-                          required
-                          value={identifier}
-                          onChange={(e) => setIdentifier(e.target.value)}
-                          placeholder={
-                            mode === "REGISTER" && role === "DOSEN"
-                              ? "198504122010121001"
-                              : "47125002"
-                          }
-                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {mode === "REGISTER" && (
-                    <div>
-                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                        Program Studi ({JURUSAN_NAME})
-                      </label>
-                      <div className="relative">
-                        <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <select
-                          value={department}
-                          onChange={(e) => setDepartment(e.target.value)}
-                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
-                        >
-                          {STUDY_PROGRAMS.map((prodi) => (
-                            <option key={prodi} value={prodi}>
-                              {prodi}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  )}
-
-                  {mode === "REGISTER" && (
-                    <div>
-                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                        Nomor HP / WhatsApp
-                      </label>
-                      <div className="relative">
-                        <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <input
-                          type="tel"
-                          required
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="Contoh: 081234567890"
-                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Masukkan password..."
-                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-11 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                        title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#111318] transition-colors cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {error && (
-                    <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
-                      {error}
-                    </div>
-                  )}
-
-                  <button
+                  <motion.button
                     type="submit"
                     disabled={loading}
-                    className="group flex w-full items-center justify-center gap-3 rounded-full bg-[#D4FF4F] py-3 px-6 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-sm hover:bg-[#c5f536] transition-all disabled:opacity-60 cursor-pointer"
+                    whileHover={{ scale: 1.015 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="group relative overflow-hidden flex w-full items-center justify-center gap-3 rounded-full bg-[#D4FF4F] py-3 px-6 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-md shadow-[#D4FF4F]/20 hover:bg-[#c5f536] transition-colors disabled:opacity-60 cursor-pointer"
                   >
-                    {loading
-                      ? t("btnProcessing")
-                      : mode === "LOGIN"
-                        ? t("btnLogin")
-                        : t("btnRegister")}
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    <span className="relative z-10">
+                      {loading
+                        ? t("btnProcessing")
+                        : mode === "LOGIN"
+                          ? t("btnLogin")
+                          : t("btnRegister")}
+                    </span>
+                    <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
-                  </button>
+                  </motion.button>
                 </form>
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>
