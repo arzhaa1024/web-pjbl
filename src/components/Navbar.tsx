@@ -53,7 +53,7 @@ export function BrandMark({ dark = false }: { dark?: boolean }) {
             dark ? "text-white/75" : "text-slate-400"
           }`}
         >
-          JTIK Campus
+          JTIK
         </span>
       </div>
     </div>
