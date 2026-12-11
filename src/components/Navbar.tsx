@@ -29,11 +29,15 @@ export function BrandMark({ dark = false }: { dark?: boolean }) {
       >
         <svg viewBox="0 0 64 64" className="h-7 w-7" fill="none" aria-hidden="true">
           <path
-            d="M17 47V17H34.5C41.8 17 46.5 21.3 46.5 27.8C46.5 34.3 41.8 38.6 34.5 38.6H25.5V47H17ZM25.5 31.8H33.8C36.8 31.8 38.5 30.3 38.5 27.8C38.5 25.3 36.8 23.8 33.8 23.8H25.5V31.8Z"
-            fill="#FFFFFF"
+            d="M14 23.5C14 21.6 15.6 20 17.5 20H24.5C28.4 20 31.2 21.7 32 24.5C32.8 21.7 35.6 20 39.5 20H46.5C48.4 20 50 21.6 50 23.5V43.5C50 45.2 48.6 46.5 46.9 46.5H39C35.8 46.5 33.4 47.4 32 49C30.6 47.4 28.2 46.5 25 46.5H17.1C15.4 46.5 14 45.2 14 43.5V23.5Z"
+            stroke="#FFFFFF"
+            strokeWidth="3.8"
+            strokeLinejoin="round"
           />
-          <circle cx="45" cy="44" r="6" fill="#D4FF4F" />
-          <path d="M35.5 44H39" stroke="#38BDF8" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M32 24.5V48.5" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M20 29H26.5M20 35H25.5" stroke="#38BDF8" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M37.5 29H44M37.5 35H43" stroke="#D4FF4F" strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="32" cy="14" r="3.4" fill="#D4FF4F" />
         </svg>
       </div>
       <div className="flex flex-col leading-none">
