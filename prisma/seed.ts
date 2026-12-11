@@ -20,54 +20,54 @@ async function main() {
   // 1. Super Admin
   const superAdmin = await prisma.user.upsert({
     where: { identifier: "ADMIN-001" },
-    update: {},
+    update: { fullName: "Super Admin JTIK", department: "Jurusan Teknik Informatika dan Komputer" },
     create: {
-      fullName: "Super Admin Kampus",
+      fullName: "Super Admin JTIK",
       identifier: "ADMIN-001",
       role: Role.SUPER_ADMIN,
       passwordHash: adminPass,
-      department: "Pusat Sistem Informasi Akademik",
+      department: "Jurusan Teknik Informatika dan Komputer",
     },
   });
 
   // 2. Dosen Demo
   const dosen1 = await prisma.user.upsert({
     where: { identifier: "198504122010121001" },
-    update: {},
+    update: { department: "Teknik Komputer dan Jaringan" },
     create: {
       fullName: "Dr. Budi Santoso, M.Kom.",
       identifier: "198504122010121001",
       role: Role.DOSEN,
       passwordHash: dosenPass,
-      department: "Teknik Informatika",
+      department: "Teknik Komputer dan Jaringan",
     },
   });
 
   const dosen2 = await prisma.user.upsert({
     where: { identifier: "199008172015042002" },
-    update: {},
+    update: { department: "Teknik Multimedia dan Komputer" },
     create: {
       fullName: "Siti Rahmawati, M.T.",
       identifier: "199008172015042002",
       role: Role.DOSEN,
       passwordHash: dosenPass,
-      department: "Sistem Informasi",
+      department: "Teknik Multimedia dan Komputer",
     },
   });
 
-  // 3. Mahasiswa Demo
+  // 3. Mahasiswa Demo (JTIK)
   const today = getDateOffset(0);
   const yesterday = getDateOffset(-1);
 
   const mhs1 = await prisma.user.upsert({
-    where: { identifier: "220101001" },
-    update: {},
+    where: { identifier: "47125002" },
+    update: { department: "Teknik Komputer dan Jaringan" },
     create: {
       fullName: "Arzha Pratama",
-      identifier: "220101001",
+      identifier: "47125002",
       role: Role.MAHASISWA,
       passwordHash: mhsPass,
-      department: "Teknik Informatika",
+      department: "Teknik Komputer dan Jaringan",
       currentStreak: 9,
       longestStreak: 12,
       lastLogbookDate: today,
@@ -75,14 +75,14 @@ async function main() {
   });
 
   const mhs2 = await prisma.user.upsert({
-    where: { identifier: "220101002" },
-    update: {},
+    where: { identifier: "47125003" },
+    update: { department: "Teknik Multimedia dan Komputer" },
     create: {
       fullName: "Nadia Kusuma",
-      identifier: "220101002",
+      identifier: "47125003",
       role: Role.MAHASISWA,
       passwordHash: mhsPass,
-      department: "Teknik Informatika",
+      department: "Teknik Multimedia dan Komputer",
       currentStreak: 5,
       longestStreak: 7,
       lastLogbookDate: yesterday,
@@ -90,51 +90,51 @@ async function main() {
   });
 
   const mhs3 = await prisma.user.upsert({
-    where: { identifier: "220101003" },
-    update: {},
+    where: { identifier: "47125004" },
+    update: { department: "Teknik Komputer dan Jaringan" },
     create: {
       fullName: "Rizky Ramadhan",
-      identifier: "220101003",
+      identifier: "47125004",
       role: Role.MAHASISWA,
       passwordHash: mhsPass,
-      department: "Teknik Informatika",
+      department: "Teknik Komputer dan Jaringan",
       currentStreak: 15,
       longestStreak: 15,
       lastLogbookDate: today,
     },
   });
 
-  // 4. Mata Kuliah PjBL
+  // 4. Mata Kuliah PjBL JTIK
   const course1 = await prisma.course.upsert({
-    where: { joinCode: "WEB401" },
+    where: { joinCode: "TKJ401" },
     update: {},
     create: {
-      code: "IF-401",
-      name: "Pemrograman Web Lanjut (PjBL)",
+      code: "TKJ-401",
+      name: "Administrasi Jaringan & Web Lanjut (PjBL)",
       semester: "Ganjil 2026/2027",
       description:
-        "Mata kuliah berbasis proyek membangun aplikasi web modern fullstack untuk menyelesaikan studi kasus nyata di lingkungan kampus dan industri.",
+        "Mata kuliah berbasis proyek Prodi Teknik Komputer dan Jaringan untuk membangun aplikasi web terintegrasi dengan infrastruktur server dan jaringan.",
       scheduleDay: "Senin",
       scheduleTime: "08:00 - 10:30 WIB",
       totalWeeks: 16,
-      joinCode: "WEB401",
+      joinCode: "TKJ401",
       dosenId: dosen1.id,
     },
   });
 
   const course2 = await prisma.course.upsert({
-    where: { joinCode: "AI305" },
+    where: { joinCode: "TMK305" },
     update: {},
     create: {
-      code: "IF-305",
-      name: "Kecerdasan Buatan Terapan",
+      code: "TMK-305",
+      name: "Desain & Aplikasi Multimedia Interaktif (PjBL)",
       semester: "Ganjil 2026/2027",
       description:
-        "Implementasi model Machine Learning dan Deep Learning menggunakan Google Colab serta integrasi prototipe aplikasi.",
+        "Mata kuliah berbasis proyek Prodi Teknik Multimedia dan Komputer untuk merancang UI/UX di Figma, aset kreatif, serta implementasi aplikasi interaktif.",
       scheduleDay: "Rabu",
       scheduleTime: "13:00 - 15:30 WIB",
       totalWeeks: 16,
-      joinCode: "AI305",
+      joinCode: "TMK305",
       dosenId: dosen2.id,
     },
   });
@@ -252,10 +252,10 @@ async function main() {
   }
 
   console.log("Seeding selesai!");
-  console.log("Akun Demo:");
-  console.log("- Super Admin : Super Admin Kampus | ADMIN-001 | admin123");
+  console.log("Akun Demo JTIK:");
+  console.log("- Super Admin : Super Admin JTIK | ADMIN-001 | admin123");
   console.log("- Dosen       : Dr. Budi Santoso, M.Kom. | 198504122010121001 | dosen123");
-  console.log("- Mahasiswa   : Arzha Pratama | 220101001 | mhs123");
+  console.log("- Mahasiswa   : Arzha Pratama | 47125002 | mhs123");
   console.log({ superAdmin: superAdmin.identifier, dosen1: dosen1.identifier, course2: course2.code });
 }
 

@@ -27,6 +27,7 @@ import {
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { StreakFlame } from "@/components/StreakFlame";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
 import { formatDateId } from "@/lib/utils";
 import type { EffectiveStreakStatus } from "@/lib/streak";
 
@@ -163,7 +164,7 @@ export default function DashboardPage() {
   const [uName, setUName] = useState("");
   const [uIdentifier, setUIdentifier] = useState("");
   const [uRole, setURole] = useState<"DOSEN" | "MAHASISWA" | "SUPER_ADMIN">("MAHASISWA");
-  const [uDept, setUDept] = useState("Teknik Informatika");
+  const [uDept, setUDept] = useState<string>(STUDY_PROGRAMS[0]);
   const [uPass, setUPass] = useState("");
 
   function showToast(type: "success" | "error", message: string) {
@@ -1133,7 +1134,7 @@ export default function DashboardPage() {
                       required
                       value={cCode}
                       onChange={(e) => setCCode(e.target.value)}
-                      placeholder="IF-401"
+                      placeholder="TKJ-401"
                       className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
@@ -1301,7 +1302,7 @@ export default function DashboardPage() {
                     <input
                       value={pMemberNims}
                       onChange={(e) => setPMemberNims(e.target.value)}
-                      placeholder="Contoh: 220101002, 220101003"
+                      placeholder="Contoh: 47125003, 47125004"
                       className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
@@ -1375,12 +1376,21 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Program Studi</label>
-                  <input
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
+                    Program Studi ({JURUSAN_NAME})
+                  </label>
+                  <select
                     value={uDept}
                     onChange={(e) => setUDept(e.target.value)}
                     className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
-                  />
+                  >
+                    {STUDY_PROGRAMS.map((prodi) => (
+                      <option key={prodi} value={prodi}>
+                        {prodi}
+                      </option>
+                    ))}
+                    <option value={JURUSAN_NAME}>{JURUSAN_NAME}</option>
+                  </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">Password</label>

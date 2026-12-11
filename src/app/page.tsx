@@ -22,6 +22,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { BrandMark } from "@/components/Navbar";
+import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
 
 type AuthMode = "LOGIN" | "REGISTER";
 
@@ -32,7 +33,7 @@ export default function HomePage() {
   const [fullName, setFullName] = useState("");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [department, setDepartment] = useState("Teknik Informatika");
+  const [department, setDepartment] = useState<string>(STUDY_PROGRAMS[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +47,7 @@ export default function HomePage() {
     setMode("LOGIN");
     setError(null);
     if (preset === "ADMIN") {
-      setFullName("Super Admin Kampus");
+      setFullName("Super Admin JTIK");
       setIdentifier("ADMIN-001");
       setPassword("admin123");
     } else if (preset === "DOSEN") {
@@ -55,7 +56,7 @@ export default function HomePage() {
       setPassword("dosen123");
     } else {
       setFullName("Arzha Pratama");
-      setIdentifier("220101001");
+      setIdentifier("47125002");
       setPassword("mhs123");
     }
   }
@@ -130,16 +131,21 @@ export default function HomePage() {
             transition={{ duration: 0.6 }}
             className="mx-auto mt-12 sm:mt-16 max-w-3xl text-center"
           >
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-1.5 text-[11px] font-bold tracking-wide text-white backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-[#D4FF4F]" />
+              {JURUSAN_NAME}
+            </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white">
               Pantau proyek PjBL
               <br />
               <span className="text-white/95">lebih cerdas &amp; terarah</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base text-white/85 leading-relaxed">
-              Gantikan logbook spreadsheet manual dengan pemantauan proyek real-time, Smart Link
-              Resource Vault (Drive, Figma, Colab, GitHub), daftar hadir mingguan, dan Streak Api
-              harian.
+            <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base text-white/85 leading-relaxed">
+              Platform resmi <strong>{JURUSAN_NAME}</strong> (Prodi{" "}
+              <strong>Teknik Komputer dan Jaringan</strong> &amp;{" "}
+              <strong>Teknik Multimedia dan Komputer</strong>) untuk logbook harian, Smart Link
+              Resource Vault, daftar hadir mingguan, dan Streak Api.
             </p>
 
             {/* Pill CTA Row */}
@@ -243,7 +249,7 @@ export default function HomePage() {
           {/* Rating Strip */}
           <div className="mt-10 flex flex-col items-center justify-center gap-1.5 text-center">
             <span className="text-xs font-semibold text-white/90">
-              Dirancang khusus untuk perkuliahan Project-Based Learning modern
+              Khusus {JURUSAN_NAME} • TKJ &amp; TMK
             </span>
             <div className="flex items-center gap-1 text-[#D4FF4F]">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -378,14 +384,14 @@ export default function HomePage() {
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#0B74DE]">
                 <TrendingUp className="w-3.5 h-3.5" />
-                Akses Kampus Terpadu
+                {JURUSAN_NAME}
               </div>
               <h2 className="text-3xl font-extrabold tracking-tight text-[#111318] leading-tight">
                 Masuk dengan Nama Lengkap &amp; NIP / NIM
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Pilih masuk untuk Dosen, Mahasiswa, atau Super Admin. Tersedia akun demo siap pakai
-                agar Anda bisa langsung mencoba seluruh alur kerja PjBL.
+                Khusus Dosen, Mahasiswa Prodi <strong>Teknik Komputer dan Jaringan</strong> serta{" "}
+                <strong>Teknik Multimedia dan Komputer</strong>, dan Super Admin jurusan.
               </p>
 
               {/* Quick Demo Pills */}
@@ -522,7 +528,7 @@ export default function HomePage() {
                           placeholder={
                             mode === "REGISTER" && role === "DOSEN"
                               ? "198504122010121001"
-                              : "220101001"
+                              : "47125002"
                           }
                           className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
                         />
@@ -533,17 +539,21 @@ export default function HomePage() {
                   {mode === "REGISTER" && (
                     <div>
                       <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                        Program Studi / Fakultas
+                        Program Studi ({JURUSAN_NAME})
                       </label>
                       <div className="relative">
                         <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <input
-                          type="text"
+                        <select
                           value={department}
                           onChange={(e) => setDepartment(e.target.value)}
-                          placeholder="Teknik Informatika"
                           className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
-                        />
+                        >
+                          {STUDY_PROGRAMS.map((prodi) => (
+                            <option key={prodi} value={prodi}>
+                              {prodi}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
                   )}

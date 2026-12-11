@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       identifier: identifier.trim(),
       role: role as Role,
       passwordHash,
-      department: department?.trim() || "Teknik Informatika",
+      department: department?.trim() || "Teknik Komputer dan Jaringan",
     },
     select: {
       id: true,

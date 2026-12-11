@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         identifier: cleanIdentifier,
         role: role === "DOSEN" ? Role.DOSEN : Role.MAHASISWA,
         passwordHash,
-        department: department?.trim() || "Teknik Informatika",
+        department: department?.trim() || "Teknik Komputer dan Jaringan",
       },
     });
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-# PjBL.id — Smart Project-Based Learning Monitoring & Logbook
+# PjBL.id — Jurusan Teknik Informatika dan Komputer
 
-**Platform web modern berbasis kampus untuk menggantikan logbook spreadsheet manual dalam perkuliahan *Project-Based Learning (PjBL)*.**
+**Platform web modern khusus Jurusan Teknik Informatika dan Komputer (Program Studi Teknik Komputer dan Jaringan & Teknik Multimedia dan Komputer) untuk menggantikan logbook spreadsheet manual dalam perkuliahan *Project-Based Learning (PjBL)*.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-15_App_Router-0B74DE?style=for-the-badge&logo=nextdotjs&logoColor=D4FF4F)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-0B74DE?style=for-the-badge&logo=typescript&logoColor=D4FF4F)](https://www.typescriptlang.org/)
@@ -60,13 +60,13 @@ erDiagram
 
 Setelah menjalankan `npm run db:seed`, akun berikut siap digunakan (atau klik tombol **1-Klik Isi Akun Demo** pada halaman login):
 
-| Role | Nama Lengkap | NIP / NIM / ID | Password |
-| :--- | :--- | :--- | :--- |
-| **Super Admin** | `Super Admin Kampus` | `ADMIN-001` | `admin123` |
-| **Dosen** | `Dr. Budi Santoso, M.Kom.` | `198504122010121001` | `dosen123` |
-| **Mahasiswa (Ketua)** | `Arzha Pratama` | `220101001` | `mhs123` |
-| **Mahasiswa (Anggota)** | `Nadia Kusuma` | `220101002` | `mhs123` |
-| **Mahasiswa (Undangan)** | `Rizky Ramadhan` | `220101003` | `mhs123` |
+| Role | Nama Lengkap | NIP / NIM / ID | Program Studi | Password |
+| :--- | :--- | :--- | :--- | :--- |
+| **Super Admin** | `Super Admin JTIK` | `ADMIN-001` | Jurusan Teknik Informatika dan Komputer | `admin123` |
+| **Dosen** | `Dr. Budi Santoso, M.Kom.` | `198504122010121001` | Teknik Komputer dan Jaringan | `dosen123` |
+| **Mahasiswa (Ketua)** | `Arzha Pratama` | `47125002` | Teknik Komputer dan Jaringan | `mhs123` |
+| **Mahasiswa (Anggota)** | `Nadia Kusuma` | `47125003` | Teknik Multimedia dan Komputer | `mhs123` |
+| **Mahasiswa (Undangan)** | `Rizky Ramadhan` | `47125004` | Teknik Komputer dan Jaringan | `mhs123` |
 
 ---
 
