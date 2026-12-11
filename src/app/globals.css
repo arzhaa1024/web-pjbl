@@ -160,11 +160,30 @@ html.dark .hover\:bg-slate-50:hover {
   background-color: #1e293b !important;
 }
 
-/* Keep Electric Lime cards/buttons crisp jet-black text even in dark mode */
+/* Keep Electric Lime cards/buttons crisp jet-black text, while preserving inner dark badges */
 html.dark .bg-\[\#D4FF4F\],
-html.dark .bg-\[\#D4FF4F\] *,
-html.dark .bento-card-lime,
-html.dark .bento-card-lime * {
+html.dark .bento-card-lime {
+  color: #111318 !important;
+}
+
+html.dark .bento-card-lime .text-\[\#111318\],
+html.dark .bento-card-lime .text-\[\#111318\]\/80,
+html.dark .bento-card-lime .text-\[\#111318\]\/75 {
+  color: #111318 !important;
+}
+
+html.dark .bg-\[\#111318\].text-\[\#D4FF4F\],
+html.dark .bg-\[\#111318\] .text-\[\#D4FF4F\] {
+  color: #d4ff4f !important;
+}
+
+html.dark .bg-\[\#111318\].text-white {
+  background-color: #0b74de !important;
+  color: #ffffff !important;
+}
+
+/* Explicit utility for text sitting directly on lime pills */
+.text-ink-fixed {
   color: #111318 !important;
 }
 

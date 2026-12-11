@@ -68,8 +68,10 @@ export function ThemeLangControls({ onDarkHero = false }: { onDarkHero?: boolean
           className={`relative z-10 flex h-[26px] w-[46px] items-center justify-center gap-1 rounded-full transition-colors duration-200 cursor-pointer ${
             lang === "id"
               ? onDarkHero
-                ? "text-[#111318]"
-                : "text-[#D4FF4F] dark:text-[#111318]"
+                ? "text-ink-fixed"
+                : isDark
+                  ? "text-ink-fixed"
+                  : "text-[#D4FF4F]"
               : onDarkHero
                 ? "text-white/85 hover:text-white"
                 : "text-slate-500 hover:text-[#111318] dark:text-slate-300"
@@ -91,8 +93,10 @@ export function ThemeLangControls({ onDarkHero = false }: { onDarkHero?: boolean
           className={`relative z-10 flex h-[26px] w-[46px] items-center justify-center gap-1 rounded-full transition-colors duration-200 cursor-pointer ${
             lang === "en"
               ? onDarkHero
-                ? "text-[#111318]"
-                : "text-[#D4FF4F] dark:text-[#111318]"
+                ? "text-ink-fixed"
+                : isDark
+                  ? "text-ink-fixed"
+                  : "text-[#D4FF4F]"
               : onDarkHero
                 ? "text-white/85 hover:text-white"
                 : "text-slate-500 hover:text-[#111318] dark:text-slate-300"
