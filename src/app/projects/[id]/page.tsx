@@ -28,6 +28,7 @@ import {
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { SmartLinkBadge } from "@/components/SmartLinkBadge";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { detectLinkPlatform, getPlatformMeta } from "@/lib/smart-links";
 import { formatDateId } from "@/lib/utils";
 
@@ -88,7 +89,7 @@ interface ProjectDetail {
     maxGroupSize: number;
     startDate?: string | null;
     finalDate?: string | null;
-    dosen: { id: string; fullName: string; identifier: string };
+    dosen: { id: string; fullName: string; identifier: string; phone?: string | null };
     weeklyTargets?: {
       id: string;
       weekNumber: number;
@@ -107,6 +108,7 @@ interface ProjectDetail {
       id: string;
       fullName: string;
       identifier: string;
+      phone?: string | null;
       currentStreak: number;
     };
   }[];
@@ -512,10 +514,19 @@ export default function ProjectDetailPage({
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{project.title}</h1>
               <p className="text-sm text-white/85 leading-relaxed">{project.description}</p>
-              <p className="text-xs text-white/80">
-                Dosen Pengampu: <strong className="text-[#D4FF4F]">{project.course.dosen.fullName}</strong> (NIP:{" "}
-                {project.course.dosen.identifier})
-              </p>
+              <div className="flex flex-wrap items-center gap-2.5 text-xs text-white/80">
+                <span>
+                  Dosen Pengampu: <strong className="text-[#D4FF4F]">{project.course.dosen.fullName}</strong> (NIP:{" "}
+                  {project.course.dosen.identifier})
+                </span>
+                <WhatsAppButton
+                  phone={project.course.dosen.phone}
+                  label="Hubungi Dosen via WA"
+                  compact
+                  darkBg
+                  prefill={`Halo Bapak/Ibu ${project.course.dosen.fullName}, saya ${user.fullName} terkait proyek PjBL "${project.title}".`}
+                />
+              </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:min-w-[240px]">
@@ -1010,6 +1021,16 @@ export default function ProjectDetailPage({
                       <div className="text-[11px] text-slate-500 font-mono">
                         NIM: {m.user.identifier}
                       </div>
+                      {m.user.phone && (
+                        <div className="mt-1">
+                          <WhatsAppButton
+                            phone={m.user.phone}
+                            label="Chat WA"
+                            compact
+                            prefill={`Halo ${m.user.fullName}, terkait proyek PjBL "${project.title}" (${project.course.code}).`}
+                          />
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="flex flex-col items-end gap-1">

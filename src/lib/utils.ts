@@ -23,3 +23,23 @@ export function formatDateId(dateInput: string | Date): string {
     year: "numeric",
   }).format(d);
 }
+
+/**
+ * Mengubah format nomor HP Indonesia (08xxx / +628xxx / 628xxx) menjadi format internasional wa.me (628xxx).
+ */
+export function normalizePhoneToWa(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  if (digits.startsWith("62")) return digits;
+  if (digits.startsWith("8")) return `62${digits}`;
+  return digits;
+}
+
+export function buildWhatsAppUrl(phone: string, prefillMessage?: string): string {
+  const normalized = normalizePhoneToWa(phone);
+  if (!normalized) return "#";
+  const query = prefillMessage ? `?text=${encodeURIComponent(prefillMessage)}` : "";
+  return `https://wa.me/${normalized}${query}`;
+}
+

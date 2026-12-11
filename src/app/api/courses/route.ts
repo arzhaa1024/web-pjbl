@@ -34,7 +34,7 @@ export async function GET() {
     orderBy: { createdAt: "desc" },
     include: {
       dosen: {
-        select: { id: true, fullName: true, identifier: true, department: true },
+        select: { id: true, fullName: true, identifier: true, department: true, phone: true },
       },
       _count: {
         select: { projects: true, attendances: true },

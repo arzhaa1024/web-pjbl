@@ -9,6 +9,7 @@ const loginSchema = z.object({
   fullName: z.string().min(2, "Nama lengkap wajib diisi"),
   identifier: z.string().min(3, "NIP / NIM wajib diisi"),
   password: z.string().min(4, "Password wajib diisi"),
+  phone: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -22,9 +23,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const { fullName, identifier, password } = parsed.data;
+    const { fullName, identifier, password, phone } = parsed.data;
     const cleanIdentifier = identifier.trim();
     const cleanFullName = fullName.trim().toLowerCase();
+    const cleanPhone = phone?.trim() || "";
 
     const user = await prisma.user.findUnique({
       where: { identifier: cleanIdentifier },
@@ -52,6 +54,16 @@ export async function POST(req: Request) {
       );
     }
 
+    // Jika user menyertakan nomor HP saat login, otomatis simpan/perbarui nomor WhatsApp-nya
+    let activePhone = user.phone;
+    if (cleanPhone.length >= 8 && cleanPhone !== user.phone) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { phone: cleanPhone },
+      });
+      activePhone = cleanPhone;
+    }
+
     const token = await createSessionToken({
       userId: user.id,
       role: user.role,
@@ -67,6 +79,7 @@ export async function POST(req: Request) {
         identifier: user.identifier,
         role: user.role,
         department: user.department,
+        phone: activePhone,
         currentStreak: user.currentStreak,
         longestStreak: user.longestStreak,
         lastLogbookDate: user.lastLogbookDate,

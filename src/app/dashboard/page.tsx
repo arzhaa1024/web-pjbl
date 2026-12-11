@@ -29,6 +29,7 @@ import {
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { StreakFlame } from "@/components/StreakFlame";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
 import { formatDateId } from "@/lib/utils";
 import type { EffectiveStreakStatus } from "@/lib/streak";
@@ -46,7 +47,7 @@ interface CourseItem {
   startDate?: string | null;
   finalDate?: string | null;
   joinCode: string;
-  dosen: { id: string; fullName: string; identifier: string };
+  dosen: { id: string; fullName: string; identifier: string; phone?: string | null };
   _count: { projects: number; attendances: number };
 }
 
@@ -81,9 +82,9 @@ interface ProjectItem {
     totalWeeks: number;
     startDate?: string | null;
     finalDate?: string | null;
-    dosen: { id: string; fullName: string };
+    dosen: { id: string; fullName: string; phone?: string | null };
   };
-  leader: { id: string; fullName: string; identifier: string };
+  leader: { id: string; fullName: string; identifier: string; phone?: string | null };
   members: ProjectMemberItem[];
   _count: { logbooks: number };
 }
@@ -114,6 +115,7 @@ interface AdminUserItem {
   identifier: string;
   role: "SUPER_ADMIN" | "DOSEN" | "MAHASISWA";
   department: string | null;
+  phone?: string | null;
   currentStreak: number;
   createdAt: string;
 }
@@ -179,6 +181,7 @@ export default function DashboardPage() {
   const [uIdentifier, setUIdentifier] = useState("");
   const [uRole, setURole] = useState<"DOSEN" | "MAHASISWA" | "SUPER_ADMIN">("MAHASISWA");
   const [uDept, setUDept] = useState<string>(STUDY_PROGRAMS[0]);
+  const [uPhone, setUPhone] = useState("");
   const [uPass, setUPass] = useState("");
   const [showAdminPass, setShowAdminPass] = useState(false);
 
@@ -356,6 +359,7 @@ export default function DashboardPage() {
         identifier: uIdentifier,
         role: uRole,
         department: uDept,
+        phone: uPhone,
         password: uPass,
       }),
     });
@@ -368,6 +372,7 @@ export default function DashboardPage() {
     setShowUserModal(false);
     setUName("");
     setUIdentifier("");
+    setUPhone("");
     setUPass("");
     loadAllData();
   }
@@ -871,8 +876,16 @@ export default function DashboardPage() {
                       Target Final PjBL: {formatDateId(c.finalDate)}
                     </div>
                   )}
-                  <div className="flex items-center justify-between text-slate-500">
-                    <span>Dosen: {c.dosen.fullName}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-slate-500">
+                    <div className="flex items-center gap-2">
+                      <span>Dosen: {c.dosen.fullName}</span>
+                      <WhatsAppButton
+                        phone={c.dosen.phone}
+                        label="WA"
+                        compact
+                        prefill={`Halo Bapak/Ibu ${c.dosen.fullName}, saya ingin bertanya terkait PjBL mata kuliah ${c.code} - ${c.name}.`}
+                      />
+                    </div>
                     <span className="rounded-full bg-[#D4FF4F] px-2.5 py-0.5 font-extrabold text-[#111318]">
                       {c._count.projects} proyek
                     </span>
@@ -1118,6 +1131,7 @@ export default function DashboardPage() {
                     <th className="py-2.5 pr-3">NIP / NIM / ID</th>
                     <th className="py-2.5 pr-3">Role</th>
                     <th className="py-2.5 pr-3">Prodi</th>
+                    <th className="py-2.5 pr-3">WhatsApp</th>
                     <th className="py-2.5 pr-3">Streak</th>
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
@@ -1141,6 +1155,13 @@ export default function DashboardPage() {
                         </span>
                       </td>
                       <td className="py-3 pr-3 text-slate-500">{u.department || "-"}</td>
+                      <td className="py-3 pr-3">
+                        {u.phone ? (
+                          <WhatsAppButton phone={u.phone} label={u.phone} compact />
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
                       <td className="py-3 pr-3 text-orange-600 font-extrabold">
                         {u.role === "MAHASISWA" ? `${u.currentStreak} hari` : "-"}
                       </td>
@@ -1506,6 +1527,18 @@ export default function DashboardPage() {
                     ))}
                     <option value={JURUSAN_NAME}>{JURUSAN_NAME}</option>
                   </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
+                    Nomor HP / WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={uPhone}
+                    onChange={(e) => setUPhone(e.target.value)}
+                    placeholder="081234567890"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                  />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">Password</label>

@@ -46,10 +46,10 @@ export async function GET() {
           totalWeeks: true,
           startDate: true,
           finalDate: true,
-          dosen: { select: { id: true, fullName: true, identifier: true } },
+          dosen: { select: { id: true, fullName: true, identifier: true, phone: true } },
         },
       },
-      leader: { select: { id: true, fullName: true, identifier: true } },
+      leader: { select: { id: true, fullName: true, identifier: true, phone: true } },
       members: {
         include: {
           user: {
@@ -57,6 +57,7 @@ export async function GET() {
               id: true,
               fullName: true,
               identifier: true,
+              phone: true,
               currentStreak: true,
               lastLogbookDate: true,
             },

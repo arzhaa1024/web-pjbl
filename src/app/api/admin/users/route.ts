@@ -10,6 +10,7 @@ const createUserSchema = z.object({
   identifier: z.string().min(3),
   role: z.enum(["SUPER_ADMIN", "DOSEN", "MAHASISWA"]),
   password: z.string().min(6),
+  phone: z.string().optional(),
   department: z.string().optional(),
 });
 
@@ -28,6 +29,7 @@ export async function GET() {
         identifier: true,
         role: true,
         department: true,
+        phone: true,
         currentStreak: true,
         longestStreak: true,
         lastLogbookDate: true,
@@ -79,7 +81,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { fullName, identifier, role, password, department } = parsed.data;
+  const { fullName, identifier, role, password, phone, department } = parsed.data;
   const exists = await prisma.user.findUnique({ where: { identifier: identifier.trim() } });
   if (exists) {
     return NextResponse.json({ error: "NIP / NIM / ID sudah terdaftar." }, { status: 409 });
@@ -92,6 +94,7 @@ export async function POST(req: Request) {
       identifier: identifier.trim(),
       role: role as Role,
       passwordHash,
+      phone: phone?.trim() || null,
       department: department?.trim() || "Teknik Komputer dan Jaringan",
     },
     select: {

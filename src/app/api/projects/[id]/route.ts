@@ -26,11 +26,11 @@ export async function GET(
     include: {
       course: {
         include: {
-          dosen: { select: { id: true, fullName: true, identifier: true, department: true } },
+          dosen: { select: { id: true, fullName: true, identifier: true, department: true, phone: true } },
           weeklyTargets: { orderBy: { weekNumber: "asc" } },
         },
       },
-      leader: { select: { id: true, fullName: true, identifier: true } },
+      leader: { select: { id: true, fullName: true, identifier: true, phone: true } },
       members: {
         orderBy: [{ role: "asc" }, { invitedAt: "asc" }],
         include: {
@@ -39,6 +39,7 @@ export async function GET(
               id: true,
               fullName: true,
               identifier: true,
+              phone: true,
               currentStreak: true,
               longestStreak: true,
               lastLogbookDate: true,

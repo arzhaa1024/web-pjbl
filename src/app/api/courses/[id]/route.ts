@@ -16,11 +16,11 @@ export async function GET(
   const course = await prisma.course.findUnique({
     where: { id },
     include: {
-      dosen: { select: { id: true, fullName: true, identifier: true, department: true } },
+      dosen: { select: { id: true, fullName: true, identifier: true, department: true, phone: true } },
       projects: {
         orderBy: { updatedAt: "desc" },
         include: {
-          leader: { select: { id: true, fullName: true, identifier: true, currentStreak: true } },
+          leader: { select: { id: true, fullName: true, identifier: true, phone: true, currentStreak: true } },
           members: {
             include: {
               user: {
@@ -28,6 +28,7 @@ export async function GET(
                   id: true,
                   fullName: true,
                   identifier: true,
+                  phone: true,
                   currentStreak: true,
                   lastLogbookDate: true,
                 },

@@ -17,6 +17,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Navbar, type NavbarUser } from "@/components/Navbar";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 interface CourseDetail {
   id: string;
@@ -31,14 +32,14 @@ interface CourseDetail {
   startDate?: string | null;
   finalDate?: string | null;
   joinCode: string;
-  dosen: { id: string; fullName: string; identifier: string; department: string | null };
+  dosen: { id: string; fullName: string; identifier: string; department: string | null; phone?: string | null };
   projects: {
     id: string;
     title: string;
     description: string;
     type: "INDIVIDU" | "KELOMPOK";
     progressPercent: number;
-    leader: { id: string; fullName: string; identifier: string; currentStreak: number };
+    leader: { id: string; fullName: string; identifier: string; phone?: string | null; currentStreak: number };
     members: {
       id: string;
       status: string;
@@ -268,6 +269,13 @@ export default function CourseDetailPage({
                 </span>
                 <span>•</span>
                 <span>Dosen: {course.dosen.fullName}</span>
+                <WhatsAppButton
+                  phone={course.dosen.phone}
+                  label="Hubungi Dosen via WA"
+                  compact
+                  darkBg
+                  prefill={`Halo Bapak/Ibu ${course.dosen.fullName}, terkait PjBL mata kuliah ${course.code} - ${course.name}.`}
+                />
               </div>
             </div>
 
@@ -474,6 +482,12 @@ export default function CourseDetailPage({
                     <span className="inline-flex items-center gap-1 font-bold text-orange-500">
                       <Flame className="w-3.5 h-3.5 fill-current" /> Ketua {p.leader.currentStreak} hari
                     </span>
+                    <WhatsAppButton
+                      phone={p.leader.phone}
+                      label="WA Ketua"
+                      compact
+                      prefill={`Halo ${p.leader.fullName}, terkait proyek PjBL "${p.title}" (${course.code}).`}
+                    />
                     <span>{p._count.logbooks} logbook</span>
                   </div>
                 </div>

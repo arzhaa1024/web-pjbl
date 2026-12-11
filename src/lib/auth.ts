@@ -76,6 +76,7 @@ export async function getCurrentUser() {
       identifier: true,
       role: true,
       department: true,
+      phone: true,
       currentStreak: true,
       longestStreak: true,
       lastLogbookDate: true,

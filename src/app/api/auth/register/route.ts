@@ -11,6 +11,7 @@ const registerSchema = z.object({
   identifier: z.string().min(4, "NIP / NIM minimal 4 karakter"),
   role: z.enum(["DOSEN", "MAHASISWA"]),
   password: z.string().min(6, "Password minimal 6 karakter"),
+  phone: z.string().min(8, "Nomor HP / WhatsApp minimal 8 digit"),
   department: z.string().optional(),
 });
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { fullName, identifier, role, password, department } = parsed.data;
+    const { fullName, identifier, role, password, phone, department } = parsed.data;
     const cleanIdentifier = identifier.trim();
 
     const existing = await prisma.user.findUnique({
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
         identifier: cleanIdentifier,
         role: role === "DOSEN" ? Role.DOSEN : Role.MAHASISWA,
         passwordHash,
+        phone: phone.trim(),
         department: department?.trim() || "Teknik Komputer dan Jaringan",
       },
     });
@@ -66,6 +68,7 @@ export async function POST(req: Request) {
           identifier: user.identifier,
           role: user.role,
           department: user.department,
+          phone: user.phone,
           currentStreak: user.currentStreak,
           longestStreak: user.longestStreak,
           lastLogbookDate: user.lastLogbookDate,

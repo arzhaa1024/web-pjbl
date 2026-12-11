@@ -51,10 +51,11 @@ enum AttendanceStatus {
 model User {
   id              String   @id @default(cuid())
   fullName        String
-  identifier      String   @unique // NIP untuk Dosen, NIM untuk Mahasiswa, ADMIN-001 untuk Super Admin
+  identifier      String   @unique // NIP untuk Dosen, NIM untuk Mahasiswa, ADMINPJBL untuk Super Admin
   role            Role
   passwordHash    String
   department      String?
+  phone           String?  // Nomor HP / WhatsApp (08xxx / 628xxx)
   currentStreak   Int      @default(0)
   longestStreak   Int      @default(0)
   lastLogbookDate String?  // YYYY-MM-DD (Asia/Jakarta)
