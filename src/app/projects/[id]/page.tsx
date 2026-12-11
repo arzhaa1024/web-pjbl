@@ -462,6 +462,29 @@ export default function ProjectDetailPage({
     }
   }
 
+  async function handleReviewWeek(
+    weekNumber: number,
+    reviewStatus: "APPROVED" | "NEEDS_REVISION"
+  ) {
+    const res = await fetch(`/api/projects/${projectId}/logbooks/review-week`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ weekNumber, reviewStatus }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast(
+        "success",
+        reviewStatus === "APPROVED"
+          ? `Seluruh logbook Pekan ke-${weekNumber} (${data.count} entri) disetujui!`
+          : `Seluruh logbook Pekan ke-${weekNumber} ditandai Perlu Revisi.`
+      );
+      loadData();
+    } else {
+      showToast("error", data.error || "Gagal memproses review pekanan");
+    }
+  }
+
   async function handleDeleteLogbook(logbookId: string) {
     if (!confirm("Hapus entri logbook ini?")) return;
     const res = await fetch(`/api/logbooks/${logbookId}`, { method: "DELETE" });
@@ -894,6 +917,82 @@ export default function ProjectDetailPage({
                         {submittingLog ? "Menyimpan Logbook..." : "Kirim Logbook & Nyalakan Api Streak"}
                       </button>
                     </form>
+                  </div>
+                )}
+
+                {/* Panel Approval Logbook per Pekan (khusus Dosen & Super Admin) */}
+                {isDosenOrAdmin && project.logbooks.length > 0 && (
+                  <div className="bento-card rounded-3xl p-5 space-y-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#111318] flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#0B74DE]" />
+                        Approval Logbook per Pekan (Dosen)
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Setujui atau minta revisi seluruh logbook harian dalam satu pekan sekaligus.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {Array.from(new Set(project.logbooks.map((l) => l.weekNumber || 1)))
+                        .sort((a, b) => a - b)
+                        .map((w) => {
+                          const weekEntries = project.logbooks.filter(
+                            (l) => (l.weekNumber || 1) === w
+                          );
+                          const allApproved = weekEntries.every(
+                            (l) => l.reviewStatus === "APPROVED"
+                          );
+                          const hasRevision = weekEntries.some(
+                            (l) => l.reviewStatus === "NEEDS_REVISION"
+                          );
+                          return (
+                            <div
+                              key={w}
+                              className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5"
+                            >
+                              <div>
+                                <div className="text-xs font-extrabold text-[#111318] flex items-center gap-1.5">
+                                  <span>Pekan ke-{w}</span>
+                                  <span className="text-[10px] font-semibold text-slate-500">
+                                    ({weekEntries.length} log)
+                                  </span>
+                                </div>
+                                <div
+                                  className={`text-[10px] font-bold ${
+                                    allApproved
+                                      ? "text-emerald-600"
+                                      : hasRevision
+                                        ? "text-rose-600"
+                                        : "text-amber-600"
+                                  }`}
+                                >
+                                  {allApproved
+                                    ? "Semua Disetujui"
+                                    : hasRevision
+                                      ? "Perlu Revisi"
+                                      : "Menunggu Approval"}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleReviewWeek(w, "APPROVED")}
+                                  className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                                >
+                                  <Check className="w-3 h-3" /> Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleReviewWeek(w, "NEEDS_REVISION")}
+                                  className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" /> Revisi
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
                   </div>
                 )}
 
