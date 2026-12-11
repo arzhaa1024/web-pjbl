@@ -19,23 +19,39 @@ export interface NavbarUser {
 
 export function BrandMark({ dark = false }: { dark?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="group flex items-center gap-2.5 select-none">
       <div
-        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-          dark ? "bg-white/15 text-white backdrop-blur-md" : "bg-[#111318] text-[#D4FF4F]"
+        className={`relative flex h-10 w-10 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${
+          dark
+            ? "bg-white/15 border border-white/25 backdrop-blur-md shadow-lg shadow-sky-950/15"
+            : "bg-[#111318] shadow-md shadow-slate-900/10"
         }`}
       >
-        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
-          <path d="M4 18L10.5 5h3L20 18h-3.4l-1.4-3H8.8l-1.4 3H4zm5.8-5.6h4.4L12 7.8l-2.2 4.6z" />
+        <svg viewBox="0 0 64 64" className="h-7 w-7" fill="none" aria-hidden="true">
+          <path
+            d="M17 47V17H34.5C41.8 17 46.5 21.3 46.5 27.8C46.5 34.3 41.8 38.6 34.5 38.6H25.5V47H17ZM25.5 31.8H33.8C36.8 31.8 38.5 30.3 38.5 27.8C38.5 25.3 36.8 23.8 33.8 23.8H25.5V31.8Z"
+            fill="#FFFFFF"
+          />
+          <circle cx="45" cy="44" r="6" fill="#D4FF4F" />
+          <path d="M35.5 44H39" stroke="#38BDF8" strokeWidth="3.2" strokeLinecap="round" />
         </svg>
       </div>
-      <span
-        className={`text-lg font-extrabold tracking-tight ${
-          dark ? "text-white" : "text-[#111318]"
-        }`}
-      >
-        PjBL<span className={dark ? "text-[#D4FF4F]" : "text-[#0B74DE]"}>.id</span>
-      </span>
+      <div className="flex flex-col leading-none">
+        <span
+          className={`text-lg font-extrabold tracking-tight ${
+            dark ? "text-white" : "text-[#111318]"
+          }`}
+        >
+          PjBL<span className={dark ? "text-[#D4FF4F]" : "text-[#0B74DE]"}>.id</span>
+        </span>
+        <span
+          className={`mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] ${
+            dark ? "text-white/75" : "text-slate-400"
+          }`}
+        >
+          JTIK Campus
+        </span>
+      </div>
     </div>
   );
 }
