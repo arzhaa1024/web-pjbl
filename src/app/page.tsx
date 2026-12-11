@@ -58,7 +58,7 @@ export default function HomePage() {
       const endpoint = mode === "LOGIN" ? "/api/auth/login" : "/api/auth/register";
       const payload =
         mode === "LOGIN"
-          ? { fullName, identifier, password, phone: phone.trim() || undefined }
+          ? { fullName, identifier, password }
           : { fullName, identifier, role, password, phone, department };
 
       const res = await fetch(endpoint, {
@@ -459,25 +459,24 @@ export default function HomePage() {
                     </div>
                   )}
 
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                      Nomor HP / WhatsApp{" "}
-                      {mode === "LOGIN" && (
-                        <span className="font-normal text-slate-400">(otomatis tersimpan untuk kontak WA)</span>
-                      )}
-                    </label>
-                    <div className="relative">
-                      <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <input
-                        type="tel"
-                        required={mode === "REGISTER"}
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="Contoh: 081234567890"
-                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
-                      />
+                  {mode === "REGISTER" && (
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                        Nomor HP / WhatsApp
+                      </label>
+                      <div className="relative">
+                        <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="Contoh: 081234567890"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div>
                     <label className="mb-1.5 block text-xs font-bold text-slate-700">
