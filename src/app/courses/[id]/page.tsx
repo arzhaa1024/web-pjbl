@@ -248,7 +248,7 @@ export default function CourseDetailPage({
             <div className="space-y-2 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[#D4FF4F] px-3 py-1 text-xs font-extrabold text-[#111318]">
-                  {course.code}
+                  Kelas {course.code}
                 </span>
                 <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-md">
                   {course.semester}

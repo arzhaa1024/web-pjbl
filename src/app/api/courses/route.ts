@@ -6,7 +6,7 @@ import { getSession } from "@/lib/auth";
 import { generateJoinCode } from "@/lib/utils";
 
 const createCourseSchema = z.object({
-  code: z.string().min(2, "Kode mata kuliah wajib diisi"),
+  code: z.string().min(2, "Nama kelas wajib diisi (contoh: 2A TKJ)"),
   name: z.string().min(3, "Nama mata kuliah wajib diisi"),
   semester: z.string().min(3, "Semester wajib diisi"),
   description: z.string().min(5, "Deskripsi PjBL wajib diisi"),

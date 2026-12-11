@@ -498,7 +498,7 @@ export default function ProjectDetailPage({
             <div className="space-y-2 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[#D4FF4F] px-3 py-1 text-xs font-extrabold text-[#111318]">
-                  {project.course.code} — {project.course.name}
+                  Kelas {project.course.code} — {project.course.name}
                 </span>
                 <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">
                   {project.type === "KELOMPOK" ? "Proyek Kelompok" : "Proyek Individu"}
