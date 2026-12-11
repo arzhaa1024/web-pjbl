@@ -20,6 +20,7 @@ import {
   Lightbulb,
   PieChart,
   TrendingUp,
+  Monitor,
 } from "lucide-react";
 import { BrandMark } from "@/components/Navbar";
 import { JURUSAN_NAME, STUDY_PROGRAMS } from "@/lib/campus";
@@ -108,7 +109,7 @@ export default function HomePage() {
           {/* Hero Center Headline */}
           <div className="relative z-10 mx-auto mt-10 sm:mt-14 max-w-3xl text-center">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-1.5 text-[11px] font-bold tracking-wide text-white backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-[#D4FF4F]" />
+              <Monitor className="w-3.5 h-3.5 text-[#D4FF4F]" />
               {JURUSAN_NAME}
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white drop-shadow-sm">
