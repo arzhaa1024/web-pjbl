@@ -609,12 +609,9 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4">
-                    {activeProjects.map((proj, idx) => (
-                      <motion.div
+                    {activeProjects.map((proj) => (
+                      <div
                         key={proj.id}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.05 }}
                         className="bento-card bento-card-hover rounded-3xl p-5"
                       >
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -666,7 +663,7 @@ export default function DashboardPage() {
                           </div>
                           <span>Dosen: {proj.course.dosen.fullName}</span>
                         </div>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 )}

@@ -106,34 +106,29 @@ export default function HomePage() {
           </nav>
 
           {/* Hero Center Headline */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto mt-12 sm:mt-16 max-w-3xl text-center"
-          >
+          <div className="relative z-10 mx-auto mt-10 sm:mt-14 max-w-3xl text-center">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-1.5 text-[11px] font-bold tracking-wide text-white backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-[#D4FF4F]" />
               {JURUSAN_NAME}
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white drop-shadow-sm">
               Pantau proyek PjBL
               <br />
-              <span className="text-white/95">lebih cerdas &amp; terarah</span>
+              <span className="text-white">lebih cerdas &amp; terarah</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base text-white/85 leading-relaxed">
+            <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base text-white/90 leading-relaxed">
               Platform resmi <strong>{JURUSAN_NAME}</strong> (Prodi{" "}
               <strong>Teknik Komputer dan Jaringan</strong> &amp;{" "}
               <strong>Teknik Multimedia dan Komputer</strong>) untuk logbook harian, Smart Link
-              Resource Vault, daftar hadir mingguan, dan Streak Api.
+              Resource Vault, absensi mingguan, dan Streak Api.
             </p>
 
             {/* Pill CTA Row */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
                 href="#fitur"
-                className="rounded-full bg-[#064E9B]/55 border border-white/20 px-6 py-3 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md hover:bg-[#064E9B]/75 transition-all"
+                className="rounded-full bg-[#064E9B]/65 border border-white/25 px-6 py-3 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md hover:bg-[#064E9B]/85 transition-all"
               >
                 Lihat Fitur
               </a>
@@ -141,7 +136,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => scrollToLogin()}
-                className="group inline-flex items-center gap-3 rounded-full bg-[#D4FF4F] pl-6 pr-2 py-2 text-xs font-extrabold tracking-wider text-[#111318] uppercase shadow-lg shadow-sky-950/15 hover:bg-[#c5f536] transition-all cursor-pointer"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#D4FF4F] pl-6 pr-2 py-2 text-xs font-extrabold tracking-wider text-[#111318] uppercase shadow-lg shadow-sky-950/20 hover:bg-[#c5f536] transition-all cursor-pointer"
               >
                 Mulai Sekarang
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111318] text-[#D4FF4F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -149,20 +144,21 @@ export default function HomePage() {
                 </span>
               </button>
             </div>
-          </motion.div>
+          </div>
 
-          {/* 3D Curved Floating Showcase Cards (mirroring the reference carousel) */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="mx-auto mt-12 sm:mt-16 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-center"
+          {/* 3D Curved Floating Showcase Cards */}
+          <div
+            className="relative z-10 mx-auto mt-12 sm:mt-16 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-center"
+            style={{ perspective: "1200px" }}
           >
             {/* Card 1 */}
-            <div className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-xl -rotate-3 hover:rotate-0 transition-transform duration-300">
+            <div
+              className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-2xl border border-white transition-transform duration-300 hover:scale-105"
+              style={{ transform: "rotateY(16deg) translateY(8px)" }}
+            >
               <div className="text-[11px] font-bold text-slate-400">Progress Proyek</div>
-              <div className="mt-1 text-xl font-extrabold text-[#111318]">85%</div>
-              <div className="mt-3 flex items-end gap-1.5 h-14">
+              <div className="mt-1 text-2xl font-extrabold text-[#111318]">85%</div>
+              <div className="mt-3 flex items-end gap-1.5 h-16">
                 {[35, 50, 45, 68, 74, 85].map((h, i) => (
                   <div
                     key={i}
@@ -174,7 +170,10 @@ export default function HomePage() {
             </div>
 
             {/* Card 2 */}
-            <div className="rounded-2xl bg-white/95 p-4 text-[#111318] shadow-xl lg:-rotate-1 hover:rotate-0 transition-transform duration-300">
+            <div
+              className="rounded-2xl bg-white/95 p-4 text-[#111318] shadow-2xl border border-white transition-transform duration-300 hover:scale-105"
+              style={{ transform: "rotateY(7deg)" }}
+            >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500">Smart Resource Vault</span>
                 <FolderGit2 className="w-4 h-4 text-[#0B74DE]" />
@@ -189,10 +188,13 @@ export default function HomePage() {
                   </span>
                 ))}
               </div>
+              <div className="mt-3 text-[10px] font-semibold text-[#0B74DE]">
+                Auto-deteksi 14+ platform link
+              </div>
             </div>
 
             {/* Center Dark Contrast Card */}
-            <div className="rounded-2xl bg-[#111318] p-5 text-white shadow-2xl border border-white/10 scale-[1.03]">
+            <div className="rounded-2xl bg-[#111318] p-5 text-white shadow-2xl border border-white/15 scale-[1.04] transition-transform duration-300 hover:scale-[1.07]">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#D4FF4F]">
                 <Sparkles className="w-3.5 h-3.5" />
                 All-in-One PjBL
@@ -201,30 +203,36 @@ export default function HomePage() {
                 Kolaborasi <span className="text-[#D4FF4F]">Dosen &amp; Mahasiswa</span> dengan
                 Logbook Harian, Review Instan, dan Absensi.
               </p>
-              <div className="mt-3 text-[11px] text-slate-400">Siap dipakai satu kampus</div>
+              <div className="mt-3 text-[11px] text-slate-400">TKJ &amp; TMK • JTIK</div>
             </div>
 
             {/* Card 4 - Streak Api */}
-            <div className="rounded-2xl bg-sky-500/35 border border-white/30 backdrop-blur-md p-4 text-white shadow-xl lg:rotate-1 hover:rotate-0 transition-transform duration-300">
+            <div
+              className="rounded-2xl bg-[#0B74DE]/55 border border-white/40 backdrop-blur-md p-4 text-white shadow-2xl transition-transform duration-300 hover:scale-105"
+              style={{ transform: "rotateY(-7deg)" }}
+            >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-white/90">Streak Api Harian</span>
                 <Flame className="w-5 h-5 text-[#D4FF4F] fill-[#D4FF4F]" />
               </div>
               <div className="mt-2 text-2xl font-extrabold">15 Hari</div>
-              <p className="mt-1 text-[11px] text-white/85">
-                Api menyala otomatis saat rutin isi logbook!
+              <p className="mt-1 text-[11px] text-white/90 leading-snug">
+                Api menyala otomatis saat rutin mengisi logbook setiap hari!
               </p>
             </div>
 
             {/* Card 5 */}
-            <div className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-xl rotate-3 hover:rotate-0 transition-transform duration-300">
+            <div
+              className="hidden lg:block rounded-2xl bg-white/95 p-4 text-[#111318] shadow-2xl border border-white transition-transform duration-300 hover:scale-105"
+              style={{ transform: "rotateY(-16deg) translateY(8px)" }}
+            >
               <div className="text-[11px] font-bold text-slate-400">Daftar Hadir</div>
-              <div className="mt-1 text-xl font-extrabold text-[#111318]">16 Minggu</div>
-              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-                <CheckCircle2 className="w-3 h-3" /> Export CSV Siap
+              <div className="mt-1 text-2xl font-extrabold text-[#111318]">16 Minggu</div>
+              <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                <CheckCircle2 className="w-3 h-3" /> Matriks &amp; Export CSV
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Rating Strip */}
           <div className="mt-10 flex flex-col items-center justify-center gap-1.5 text-center">

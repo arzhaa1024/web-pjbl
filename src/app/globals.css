@@ -20,13 +20,15 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Sky Blue Cloud-like Hero Gradient (inspired by Aeline SaaS aesthetic) */
+/* Sky Blue Cloud Hero Background (matching reference SaaS aesthetic) */
 .hero-sky-bg {
-  background:
-    radial-gradient(ellipse 65% 40% at 20% 88%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 55% 38% at 80% 85%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 70% 30% at 50% 98%, rgba(224, 244, 255, 0.9) 0%, rgba(224, 244, 255, 0) 75%),
-    linear-gradient(180deg, #0763be 0%, #0d82e6 46%, #33aef8 82%, #7dd3fc 100%);
+  background-color: #0b74de;
+  background-image:
+    linear-gradient(180deg, rgba(7, 99, 190, 0.45) 0%, rgba(13, 130, 230, 0.2) 55%, rgba(56, 189, 248, 0.08) 100%),
+    url("/images/hero-sky-clouds.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
 }
 
 /* Crisp SaaS Bento Cards */
