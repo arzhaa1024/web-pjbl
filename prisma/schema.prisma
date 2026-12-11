@@ -151,6 +151,7 @@ model LogbookEntry {
   id           String       @id @default(cuid())
   projectId    String
   authorId     String
+  weekNumber   Int          @default(1) // Pekan ke-1..N agar sinkron dengan target pekanan dosen
   title        String
   activity     String       @db.Text
   progress     Int          @default(0)

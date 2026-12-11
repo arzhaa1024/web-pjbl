@@ -17,6 +17,7 @@ const linkItemSchema = z.object({
 });
 
 const createLogbookSchema = z.object({
+  weekNumber: z.number().int().min(1).max(52).optional().default(1),
   title: z.string().min(3, "Judul kegiatan minimal 3 karakter"),
   activity: z.string().min(10, "Deskripsi progress minimal 10 karakter"),
   progress: z.number().int().min(0).max(100),
@@ -55,6 +56,7 @@ export async function POST(
   const body = await req.json();
   const parsed = createLogbookSchema.safeParse({
     ...body,
+    weekNumber: body.weekNumber ? Number(body.weekNumber) : 1,
     progress: Number(body.progress ?? 0),
   });
 
@@ -65,7 +67,13 @@ export async function POST(
     );
   }
 
-  const { title, activity, progress, links } = parsed.data;
+  const { weekNumber, title, activity, progress, links } = parsed.data;
+  if (weekNumber > project.course.totalWeeks) {
+    return NextResponse.json(
+      { error: `Mata kuliah ini hanya berlangsung ${project.course.totalWeeks} pekan.` },
+      { status: 400 }
+    );
+  }
   const todayStr = getJakartaDateString();
 
   const currentUser = await prisma.user.findUnique({
@@ -114,6 +122,7 @@ export async function POST(
       data: {
         projectId,
         authorId: session.userId,
+        weekNumber,
         title: title.trim(),
         activity: activity.trim(),
         progress,

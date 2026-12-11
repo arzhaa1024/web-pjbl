@@ -58,6 +58,7 @@ interface CommentItem {
 
 interface LogbookItem {
   id: string;
+  weekNumber: number;
   title: string;
   activity: string;
   progress: number;
@@ -156,6 +157,8 @@ export default function ProjectDetailPage({
   const [editDesc, setEditDesc] = useState("");
   const [editType, setEditType] = useState<"INDIVIDU" | "KELOMPOK">("KELOMPOK");
 
+  const [logWeek, setLogWeek] = useState(1);
+  const [logWeekFilter, setLogWeekFilter] = useState<number | "ALL">("ALL");
   const [title, setTitle] = useState("");
   const [activity, setActivity] = useState("");
   const [progress, setProgress] = useState(0);
@@ -265,6 +268,7 @@ export default function ProjectDetailPage({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          weekNumber: Number(logWeek),
           title,
           activity,
           progress: Number(progress),
@@ -472,8 +476,9 @@ export default function ProjectDetailPage({
 
   function exportLogbookCSV() {
     if (!project) return;
-    const header = ["Tanggal", "Penulis", "NIM", "Judul Kegiatan", "Progress (%)", "Status Review", "Deskripsi", "Tautan Lampiran"];
+    const header = ["Pekan Ke", "Tanggal", "Penulis", "NIM", "Judul Kegiatan", "Progress (%)", "Status Review", "Deskripsi", "Tautan Lampiran"];
     const rows = project.logbooks.map((l) => [
+      l.weekNumber || 1,
       l.logDate,
       `"${l.author.fullName}"`,
       l.author.identifier,
@@ -738,18 +743,59 @@ export default function ProjectDetailPage({
                     </div>
 
                     <form onSubmit={handleSubmitLogbook} className="space-y-4">
-                      <div>
-                        <label className="mb-1 block text-xs font-bold text-slate-700">
-                          Judul Kegiatan / Progress
-                        </label>
-                        <input
-                          required
-                          value={title}
-                          onChange={(e) => setTitle(e.target.value)}
-                          placeholder="Contoh: Finalisasi Prototipe Figma & Training Model Colab"
-                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
-                        />
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                        <div className="sm:col-span-4">
+                          <label className="mb-1 block text-xs font-bold text-slate-700">
+                            Pekan PjBL Ke-
+                          </label>
+                          <select
+                            value={logWeek}
+                            onChange={(e) => setLogWeek(Number(e.target.value))}
+                            className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-bold text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
+                          >
+                            {Array.from(
+                              { length: project.course.totalWeeks || 8 },
+                              (_, i) => i + 1
+                            ).map((w) => (
+                              <option key={w} value={w}>
+                                Pekan ke-{w}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="sm:col-span-8">
+                          <label className="mb-1 block text-xs font-bold text-slate-700">
+                            Judul Kegiatan / Progress Harian
+                          </label>
+                          <input
+                            required
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            placeholder="Contoh: Finalisasi Prototipe Figma & Training Model Colab"
+                            className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
+                          />
+                        </div>
                       </div>
+
+                      {/* Auto-context Target Pekanan Dosen untuk Pekan yang dipilih */}
+                      {(() => {
+                        const matchedTarget = project.course.weeklyTargets?.find(
+                          (tg) => tg.weekNumber === logWeek
+                        );
+                        if (!matchedTarget) return null;
+                        return (
+                          <div className="rounded-2xl border border-sky-200 bg-sky-50/75 p-3.5 text-xs space-y-1">
+                            <div className="flex items-center gap-1.5 font-extrabold text-[#0B74DE]">
+                              <Target className="w-3.5 h-3.5" />
+                              Target Pekan ke-{logWeek} dari Dosen: {matchedTarget.title}
+                            </div>
+                            <p className="text-slate-600 leading-relaxed">
+                              {matchedTarget.description}
+                            </p>
+                          </div>
+                        );
+                      })()}
 
                       <div>
                         <label className="mb-1 block text-xs font-bold text-slate-700">
@@ -851,6 +897,40 @@ export default function ProjectDetailPage({
                   </div>
                 )}
 
+                {/* Filter Logbook per Pekan */}
+                {project.logbooks.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-slate-500 mr-1">Filter Pekan:</span>
+                    <button
+                      type="button"
+                      onClick={() => setLogWeekFilter("ALL")}
+                      className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
+                        logWeekFilter === "ALL"
+                          ? "bg-[#111318] text-[#D4FF4F]"
+                          : "bg-white border border-slate-200 text-slate-600 hover:border-slate-400"
+                      }`}
+                    >
+                      Semua ({project.logbooks.length})
+                    </button>
+                    {Array.from(new Set(project.logbooks.map((l) => l.weekNumber || 1)))
+                      .sort((a, b) => a - b)
+                      .map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => setLogWeekFilter(w)}
+                          className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
+                            logWeekFilter === w
+                              ? "bg-[#111318] text-[#D4FF4F]"
+                              : "bg-white border border-slate-200 text-slate-600 hover:border-slate-400"
+                          }`}
+                        >
+                          Pekan {w}
+                        </button>
+                      ))}
+                  </div>
+                )}
+
                 {/* Logbook Timeline */}
                 <div className="space-y-4">
                   {project.logbooks.length === 0 ? (
@@ -858,11 +938,16 @@ export default function ProjectDetailPage({
                       Belum ada entri logbook pada proyek ini.
                     </div>
                   ) : (
-                    project.logbooks.map((entry) => (
+                    project.logbooks
+                      .filter((e) => logWeekFilter === "ALL" || (e.weekNumber || 1) === logWeekFilter)
+                      .map((entry) => (
                       <div key={entry.id} className="bento-card rounded-3xl p-5 space-y-4">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <span className="rounded-full bg-[#111318] px-2.5 py-0.5 text-[10px] font-extrabold text-[#D4FF4F]">
+                                PEKAN {entry.weekNumber || 1}
+                              </span>
                               <span className="font-extrabold text-[#0B74DE]">
                                 {entry.author.fullName}
                               </span>
