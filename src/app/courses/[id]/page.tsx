@@ -13,6 +13,8 @@ import {
   Flame,
   Trash2,
   Download,
+  Target,
+  Plus,
 } from "lucide-react";
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 
@@ -25,6 +27,9 @@ interface CourseDetail {
   scheduleDay: string;
   scheduleTime: string;
   totalWeeks: number;
+  maxGroupSize: number;
+  startDate?: string | null;
+  finalDate?: string | null;
   joinCode: string;
   dosen: { id: string; fullName: string; identifier: string; department: string | null };
   projects: {
@@ -49,6 +54,12 @@ interface CourseDetail {
     checkedInAt: string;
     student: { id: string; fullName: string; identifier: string };
   }[];
+  weeklyTargets: {
+    id: string;
+    weekNumber: number;
+    title: string;
+    description: string;
+  }[];
 }
 
 export default function CourseDetailPage({
@@ -61,7 +72,13 @@ export default function CourseDetailPage({
   const [user, setUser] = useState<NavbarUser | null>(null);
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"PROJECTS" | "MATRIX">("PROJECTS");
+  const [tab, setTab] = useState<"PROJECTS" | "TARGETS" | "MATRIX">("PROJECTS");
+
+  // Weekly target form state (Dosen / Admin)
+  const [tWeek, setTWeek] = useState(1);
+  const [tTitle, setTTitle] = useState("");
+  const [tDesc, setTDesc] = useState("");
+  const [savingTarget, setSavingTarget] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -98,6 +115,40 @@ export default function CourseDetailPage({
       router.push("/dashboard");
       router.refresh();
     }
+  }
+
+  async function handleSaveTarget(e: React.FormEvent) {
+    e.preventDefault();
+    if (!course) return;
+    setSavingTarget(true);
+    try {
+      const res = await fetch(`/api/courses/${course.id}/targets`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          weekNumber: Number(tWeek),
+          title: tTitle,
+          description: tDesc,
+        }),
+      });
+      if (res.ok) {
+        setTTitle("");
+        setTDesc("");
+        setTWeek((w) => Math.min(w + 1, course.totalWeeks));
+        await loadData();
+      }
+    } finally {
+      setSavingTarget(false);
+    }
+  }
+
+  async function handleDeleteTarget(weekNumber: number) {
+    if (!course) return;
+    if (!confirm(`Hapus target Pekan ke-${weekNumber}?`)) return;
+    const res = await fetch(`/api/courses/${course.id}/targets?weekNumber=${weekNumber}`, {
+      method: "DELETE",
+    });
+    if (res.ok) loadData();
   }
 
   function exportMatrixCSV() {
@@ -204,6 +255,9 @@ export default function CourseDetailPage({
                 <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-md">
                   Kode Kelas: {course.joinCode}
                 </span>
+                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-md">
+                  Maks. {course.maxGroupSize} org/kelompok
+                </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{course.name}</h1>
               <p className="text-sm text-white/85 leading-relaxed">{course.description}</p>
@@ -242,6 +296,17 @@ export default function CourseDetailPage({
             Proyek PjBL Kelas ({course.projects.length})
           </button>
           <button
+            onClick={() => setTab("TARGETS")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer ${
+              tab === "TARGETS"
+                ? "bg-[#111318] text-white"
+                : "bg-white border border-slate-200 text-slate-600"
+            }`}
+          >
+            <Target className="w-4 h-4" />
+            Target Pekanan ({course.weeklyTargets?.length || 0}/{course.totalWeeks})
+          </button>
+          <button
             onClick={() => setTab("MATRIX")}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer ${
               tab === "MATRIX"
@@ -250,11 +315,117 @@ export default function CourseDetailPage({
             }`}
           >
             <CalendarCheck className="w-4 h-4" />
-            Matriks Absensi {course.totalWeeks} Minggu ({matrixStudents.length} mhs)
+            Matriks Absensi {course.totalWeeks} Pekan ({matrixStudents.length} mhs)
           </button>
         </div>
 
-        {tab === "PROJECTS" ? (
+        {tab === "TARGETS" ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {canManage && (
+              <div className="lg:col-span-5">
+                <div className="bento-card rounded-3xl p-6">
+                  <h2 className="text-lg font-extrabold text-[#111318] flex items-center gap-2">
+                    <Plus className="w-5 h-5 text-[#0B74DE]" />
+                    Atur Target Capaian Pekan
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Masukkan apa yang harus dicapai mahasiswa pada tiap pekan PjBL.
+                  </p>
+                  <form onSubmit={handleSaveTarget} className="mt-4 space-y-3.5">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-slate-700">
+                        Pilih Pekan Ke-
+                      </label>
+                      <select
+                        value={tWeek}
+                        onChange={(e) => setTWeek(Number(e.target.value))}
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                      >
+                        {weeks.map((w) => (
+                          <option key={w} value={w}>
+                            Pekan ke-{w}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-slate-700">
+                        Judul Target / Milestone
+                      </label>
+                      <input
+                        required
+                        value={tTitle}
+                        onChange={(e) => setTTitle(e.target.value)}
+                        placeholder="Contoh: Perancangan Topologi & Wireframe Figma"
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-slate-700">
+                        Rincian Capaian &amp; Deliverables
+                      </label>
+                      <textarea
+                        required
+                        rows={3}
+                        value={tDesc}
+                        onChange={(e) => setTDesc(e.target.value)}
+                        placeholder="Jelaskan output yang wajib dilampirkan mahasiswa pada pekan ini..."
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={savingTarget}
+                      className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] cursor-pointer disabled:opacity-60"
+                    >
+                      {savingTarget ? "Menyimpan..." : "Simpan Target Pekan"}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            <div className={canManage ? "lg:col-span-7" : "lg:col-span-12"}>
+              <div className="bento-card rounded-3xl p-6 space-y-4">
+                <h2 className="text-lg font-extrabold text-[#111318]">
+                  Roadmap Target Pekanan ({course.totalWeeks} Pekan)
+                </h2>
+                {(!course.weeklyTargets || course.weeklyTargets.length === 0) ? (
+                  <p className="py-8 text-center text-xs text-slate-500">
+                    Dosen belum menambahkan target capaian pekanan untuk mata kuliah ini.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {course.weeklyTargets.map((tg) => (
+                      <div
+                        key={tg.id}
+                        className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4"
+                      >
+                        <div className="space-y-1">
+                          <span className="inline-block rounded-full bg-[#111318] px-2.5 py-0.5 text-[10px] font-extrabold text-[#D4FF4F]">
+                            PEKAN KE-{tg.weekNumber}
+                          </span>
+                          <h3 className="text-sm font-extrabold text-[#111318]">{tg.title}</h3>
+                          <p className="text-xs text-slate-600 leading-relaxed">{tg.description}</p>
+                        </div>
+                        {canManage && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTarget(tg.weekNumber)}
+                            className="rounded-full p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                            title="Hapus target"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : tab === "PROJECTS" ? (
           course.projects.length === 0 ? (
             <div className="bento-card rounded-3xl p-10 text-center text-sm text-slate-500">
               Belum ada proyek yang didaftarkan pada mata kuliah ini.

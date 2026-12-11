@@ -27,6 +27,7 @@ export async function GET(
       course: {
         include: {
           dosen: { select: { id: true, fullName: true, identifier: true, department: true } },
+          weeklyTargets: { orderBy: { weekNumber: "asc" } },
         },
       },
       leader: { select: { id: true, fullName: true, identifier: true } },

@@ -81,6 +81,7 @@ model Course {
   scheduleDay  String   // Senin, Selasa, Rabu, Kamis, Jumat, Sabtu
   scheduleTime String   // e.g. "08:00 - 10:30 WIB"
   totalWeeks   Int      @default(8)
+  maxGroupSize Int      @default(4) // Batas maksimal anggota per kelompok
   startDate    String?  // YYYY-MM-DD (Tanggal mulai PjBL)
   finalDate    String?  // YYYY-MM-DD (Tanggal final/deadline PjBL)
   joinCode     String   @unique
@@ -89,9 +90,10 @@ model Course {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  dosen       User         @relation("DosenCourses", fields: [dosenId], references: [id], onDelete: Cascade)
-  projects    Project[]
-  attendances Attendance[]
+  dosen         User                 @relation("DosenCourses", fields: [dosenId], references: [id], onDelete: Cascade)
+  projects      Project[]
+  attendances   Attendance[]
+  weeklyTargets CourseWeeklyTarget[]
 
   @@index([dosenId])
   @@index([code])
@@ -202,4 +204,19 @@ model Attendance {
   @@unique([courseId, studentId, weekNumber])
   @@index([courseId])
   @@index([studentId])
+}
+
+model CourseWeeklyTarget {
+  id          String   @id @default(cuid())
+  courseId    String
+  weekNumber  Int
+  title       String
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, weekNumber])
+  @@index([courseId])
 }

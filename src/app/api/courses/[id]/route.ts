@@ -43,6 +43,9 @@ export async function GET(
           student: { select: { id: true, fullName: true, identifier: true } },
         },
       },
+      weeklyTargets: {
+        orderBy: { weekNumber: "asc" },
+      },
     },
   });
 

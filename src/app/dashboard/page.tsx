@@ -42,6 +42,7 @@ interface CourseItem {
   scheduleDay: string;
   scheduleTime: string;
   totalWeeks: number;
+  maxGroupSize: number;
   startDate?: string | null;
   finalDate?: string | null;
   joinCode: string;
@@ -158,6 +159,7 @@ export default function DashboardPage() {
   const [cDay, setCDay] = useState("Senin");
   const [cTime, setCTime] = useState("08:00 - 10:30 WIB");
   const [cWeeks, setCWeeks] = useState(8);
+  const [cMaxGroup, setCMaxGroup] = useState(4);
   const [cStartDate, setCStartDate] = useState("");
   const [cFinalDate, setCFinalDate] = useState("");
   const [cDesc, setCDesc] = useState("");
@@ -250,6 +252,7 @@ export default function DashboardPage() {
         scheduleDay: cDay,
         scheduleTime: cTime,
         totalWeeks: Number(cWeeks),
+        maxGroupSize: Number(cMaxGroup),
         startDate: cStartDate || null,
         finalDate: cFinalDate || null,
         description: cDesc,
@@ -860,7 +863,7 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-2 font-semibold">
                     <Clock className="w-3.5 h-3.5 text-[#0B74DE]" />
                     <span>
-                      Setiap {c.scheduleDay}, {c.scheduleTime} ({c.totalWeeks} pekan)
+                      Setiap {c.scheduleDay}, {c.scheduleTime} ({c.totalWeeks} pekan • maks {c.maxGroupSize || 4} org/tim)
                     </span>
                   </div>
                   {c.finalDate && (
@@ -1216,7 +1219,7 @@ export default function DashboardPage() {
                     className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-700">Hari</label>
                     <select
@@ -1238,6 +1241,8 @@ export default function DashboardPage() {
                       className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
                     />
                   </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-700">Durasi (Pekan)</label>
                     <input
@@ -1246,6 +1251,17 @@ export default function DashboardPage() {
                       max={52}
                       value={cWeeks}
                       onChange={(e) => setCWeeks(Number(e.target.value))}
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-700">Maks. Anggota/Kelompok</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={15}
+                      value={cMaxGroup}
+                      onChange={(e) => setCMaxGroup(Number(e.target.value))}
                       className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111318]"
                     />
                   </div>

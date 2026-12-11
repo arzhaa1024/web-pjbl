@@ -27,9 +27,24 @@ export async function POST(
     );
   }
 
-  const project = await prisma.project.findUnique({ where: { id: projectId } });
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    include: {
+      course: { select: { maxGroupSize: true } },
+      members: { where: { status: { in: [InviteStatus.ACCEPTED, InviteStatus.PENDING] } } },
+    },
+  });
   if (!project) {
     return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
+  }
+
+  if (project.members.length >= project.course.maxGroupSize) {
+    return NextResponse.json(
+      {
+        error: `Jumlah anggota kelompok untuk mata kuliah ini maksimal ${project.course.maxGroupSize} orang.`,
+      },
+      { status: 400 }
+    );
   }
 
   if (project.leaderId !== session.userId && session.role !== Role.SUPER_ADMIN) {
