@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ProjectStatus, ProjectType, Role } from "@prisma/client";
+import { InviteStatus, ProjectStatus, ProjectType, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
@@ -73,6 +73,24 @@ export async function GET(
 
   if (!project) {
     return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
+  }
+
+  // Hak akses ketat: Super Admin, Dosen pembuat mata kuliahnya, atau anggota proyek yang sudah bergabung
+  const isOwnerDosen = session.role === Role.DOSEN && project.course.dosenId === session.userId;
+  const isMember =
+    session.role === Role.MAHASISWA &&
+    project.members.some(
+      (m) => m.userId === session.userId && m.status === InviteStatus.ACCEPTED
+    );
+
+  if (session.role !== Role.SUPER_ADMIN && !isOwnerDosen && !isMember) {
+    return NextResponse.json(
+      {
+        error:
+          "Anda tidak memiliki akses untuk memantau proyek ini. Hanya Super Admin, Dosen pengampu, atau anggota proyek yang diizinkan.",
+      },
+      { status: 403 }
+    );
   }
 
   const resourceVault = project.logbooks.flatMap((entry) =>

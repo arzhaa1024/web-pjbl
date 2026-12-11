@@ -54,6 +54,17 @@ export async function GET(
     return NextResponse.json({ error: "Mata kuliah tidak ditemukan." }, { status: 404 });
   }
 
+  // Monitoring kelas & proyek hanya boleh dilihat oleh Super Admin dan Dosen pembuat PjBL mata kuliahnya
+  if (session.role !== Role.SUPER_ADMIN && course.dosenId !== session.userId) {
+    return NextResponse.json(
+      {
+        error:
+          "Monitoring proyek & kelas hanya dapat diakses oleh Super Admin dan Dosen pengampu mata kuliah ini.",
+      },
+      { status: 403 }
+    );
+  }
+
   return NextResponse.json({ course });
 }
 

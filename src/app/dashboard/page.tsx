@@ -940,13 +940,16 @@ export default function DashboardPage() {
                         {c._count.projects} proyek
                       </span>
                     </div>
-                    <Link
-                      href={`/courses/${c.id}`}
-                      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111318] py-2 text-xs font-extrabold text-white hover:bg-[#0B74DE] transition-colors"
-                    >
-                      Monitoring Kelas &amp; Matriks Absensi
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#D4FF4F]" />
-                    </Link>
+                    {(user.role === "SUPER_ADMIN" ||
+                      (user.role === "DOSEN" && c.dosen.id === user.id)) && (
+                      <Link
+                        href={`/courses/${c.id}`}
+                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111318] py-2 text-xs font-extrabold text-white hover:bg-[#0B74DE] transition-colors"
+                      >
+                        Monitoring Kelas &amp; Matriks Absensi
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#D4FF4F]" />
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}
