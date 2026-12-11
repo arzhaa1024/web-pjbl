@@ -94,6 +94,7 @@ interface AttendanceItem {
   id: string;
   weekNumber: number;
   status: "HADIR" | "IZIN" | "SAKIT";
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
   notes: string | null;
   checkedInAt: string;
   course: { id: string; code: string; name: string; scheduleDay: string; scheduleTime: string };
@@ -350,6 +351,29 @@ export default function DashboardPage() {
     showToast("success", `Daftar hadir Minggu ke-${aWeek} berhasil dicatat!`);
     setANotes("");
     loadAllData();
+  }
+
+  async function handleApproveAttendance(
+    attendanceId: string,
+    approvalStatus: "APPROVED" | "REJECTED"
+  ) {
+    const res = await fetch(`/api/attendance/${attendanceId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ approvalStatus }),
+    });
+    if (res.ok) {
+      showToast(
+        "success",
+        approvalStatus === "APPROVED"
+          ? "Daftar hadir mahasiswa disetujui!"
+          : "Daftar hadir mahasiswa ditolak."
+      );
+      loadAllData();
+    } else {
+      const d = await res.json();
+      showToast("error", d.error || "Gagal memproses approval");
+    }
   }
 
   async function handleAdminCreateUser(e: React.FormEvent) {
@@ -1137,28 +1161,27 @@ export default function DashboardPage() {
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-slate-200 text-slate-500">
-                          <th className="py-2.5 pr-3">Minggu</th>
+                          <th className="py-2.5 pr-3">Pekan</th>
                           <th className="py-2.5 pr-3">Mata Kuliah</th>
-                          {user.role !== "MAHASISWA" && <th className="py-2.5 pr-3">Mahasiswa</th>}
+                          <th className="py-2.5 pr-3">Mahasiswa</th>
                           <th className="py-2.5 pr-3">Status</th>
+                          <th className="py-2.5 pr-3">Approval Dosen</th>
                           <th className="py-2.5 pr-3">Catatan</th>
-                          <th className="py-2.5">Tanggal</th>
+                          {user.role !== "MAHASISWA" && <th className="py-2.5 text-right">Aksi</th>}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {attendances.map((a) => (
                           <tr key={a.id} className="hover:bg-slate-50">
                             <td className="py-3 pr-3 font-extrabold text-[#0B74DE]">
-                              Minggu {a.weekNumber}
+                              Pekan {a.weekNumber}
                             </td>
                             <td className="py-3 pr-3 font-bold text-[#111318]">
-                              {a.course.code} — {a.course.name}
+                              Kelas {a.course.code} — {a.course.name}
                             </td>
-                            {user.role !== "MAHASISWA" && (
-                              <td className="py-3 pr-3 text-slate-600">
-                                {a.student.fullName} ({a.student.identifier})
-                              </td>
-                            )}
+                            <td className="py-3 pr-3 text-slate-600">
+                              {a.student.fullName} ({a.student.identifier})
+                            </td>
                             <td className="py-3 pr-3">
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
@@ -1172,10 +1195,46 @@ export default function DashboardPage() {
                                 {a.status}
                               </span>
                             </td>
+                            <td className="py-3 pr-3">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                                  a.approvalStatus === "APPROVED"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : a.approvalStatus === "REJECTED"
+                                      ? "bg-rose-100 text-rose-800"
+                                      : "bg-amber-100 text-amber-800"
+                                }`}
+                              >
+                                {a.approvalStatus === "APPROVED"
+                                  ? "Disetujui"
+                                  : a.approvalStatus === "REJECTED"
+                                    ? "Ditolak"
+                                    : "Menunggu"}
+                              </span>
+                            </td>
                             <td className="py-3 pr-3 text-slate-500 max-w-xs truncate">
                               {a.notes || "-"}
                             </td>
-                            <td className="py-3 text-slate-500">{formatDateId(a.checkedInAt)}</td>
+                            {user.role !== "MAHASISWA" && (
+                              <td className="py-3 text-right">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApproveAttendance(a.id, "APPROVED")}
+                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                                  >
+                                    <Check className="w-3 h-3" /> Approve
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApproveAttendance(a.id, "REJECTED")}
+                                    className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                  >
+                                    <X className="w-3 h-3" /> Tolak
+                                  </button>
+                                </div>
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>

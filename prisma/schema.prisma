@@ -48,6 +48,12 @@ enum AttendanceStatus {
   SAKIT
 }
 
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id              String   @id @default(cuid())
   fullName        String
@@ -191,13 +197,15 @@ model LogbookComment {
 }
 
 model Attendance {
-  id          String           @id @default(cuid())
-  courseId    String
-  studentId   String
-  weekNumber  Int
-  status      AttendanceStatus @default(HADIR)
-  notes       String?          @db.Text
-  checkedInAt DateTime         @default(now())
+  id             String           @id @default(cuid())
+  courseId       String
+  studentId      String
+  weekNumber     Int
+  status         AttendanceStatus @default(HADIR)
+  approvalStatus ApprovalStatus   @default(PENDING)
+  notes          String?          @db.Text
+  checkedInAt    DateTime         @default(now())
+  approvedAt     DateTime?
 
   course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)

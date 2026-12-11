@@ -24,6 +24,8 @@ import {
   Pencil,
   X,
   Target,
+  CalendarCheck,
+  Check,
 } from "lucide-react";
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { SmartLinkBadge } from "@/components/SmartLinkBadge";
@@ -127,9 +129,26 @@ export default function ProjectDetailPage({
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [resourceVault, setResourceVault] = useState<LinkItem[]>([]);
   const [activityByDate, setActivityByDate] = useState<Record<string, number>>({});
+  const [projectAttendances, setProjectAttendances] = useState<
+    {
+      id: string;
+      weekNumber: number;
+      status: "HADIR" | "IZIN" | "SAKIT";
+      approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+      notes: string | null;
+      checkedInAt: string;
+      student: { id: string; fullName: string; identifier: string };
+    }[]
+  >([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"LOGBOOK" | "VAULT" | "TARGETS">("LOGBOOK");
+  const [activeTab, setActiveTab] = useState<"LOGBOOK" | "VAULT" | "TARGETS" | "ATTENDANCE">("LOGBOOK");
   const [vaultFilter, setVaultFilter] = useState<string>("ALL");
+
+  // Team / Student Attendance form state
+  const [attWeek, setAttWeek] = useState(1);
+  const [attNotes, setAttNotes] = useState("");
+  const [teamStatuses, setTeamStatuses] = useState<Record<string, "HADIR" | "IZIN" | "SAKIT">>({});
+  const [submittingAtt, setSubmittingAtt] = useState(false);
 
   // Edit Project Modal state
   const [showEditModal, setShowEditModal] = useState(false);
@@ -170,9 +189,10 @@ export default function ProjectDetailPage({
 
   const loadData = useCallback(async () => {
     try {
-      const [meRes, projRes] = await Promise.all([
+      const [meRes, projRes, attRes] = await Promise.all([
         fetch("/api/auth/me"),
         fetch(`/api/projects/${projectId}`),
+        fetch(`/api/attendance?projectId=${projectId}`),
       ]);
 
       if (!meRes.ok) {
@@ -194,6 +214,18 @@ export default function ProjectDetailPage({
       setEditTitle(projData.project.title);
       setEditDesc(projData.project.description);
       setEditType(projData.project.type);
+
+      // Initialize default HADIR status for all accepted members
+      const defaultMap: Record<string, "HADIR" | "IZIN" | "SAKIT"> = {};
+      for (const m of projData.project.members || []) {
+        if (m.status === "ACCEPTED") defaultMap[m.user.id] = "HADIR";
+      }
+      setTeamStatuses((prev) => ({ ...defaultMap, ...prev }));
+
+      if (attRes.ok) {
+        const ad = await attRes.json();
+        setProjectAttendances(ad.attendances || []);
+      }
     } finally {
       setLoading(false);
     }
@@ -354,6 +386,75 @@ export default function ProjectDetailPage({
     } else {
       const d = await res.json();
       showToast("error", d.error || "Gagal mengeluarkan anggota");
+    }
+  }
+
+  async function handleSubmitTeamAttendance(e: React.FormEvent) {
+    e.preventDefault();
+    if (!project || !user) return;
+    setSubmittingAtt(true);
+    try {
+      const acceptedMembers = project.members.filter((m) => m.status === "ACCEPTED");
+      const isActualLeader = project.leaderId === user.id;
+
+      const payload = isActualLeader
+        ? {
+            projectId: project.id,
+            weekNumber: Number(attWeek),
+            notes: attNotes,
+            entries: acceptedMembers.map((m) => ({
+              studentId: m.user.id,
+              status: teamStatuses[m.user.id] || "HADIR",
+            })),
+          }
+        : {
+            courseId: project.course.id,
+            weekNumber: Number(attWeek),
+            status: teamStatuses[user.id] || "HADIR",
+            notes: attNotes,
+          };
+
+      const res = await fetch("/api/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("error", data.error || "Gagal menyimpan daftar hadir");
+        return;
+      }
+      showToast(
+        "success",
+        isActualLeader
+          ? `Daftar hadir seluruh anggota Pekan ke-${attWeek} berhasil dikirim (Menunggu Approval Dosen)!`
+          : `Daftar hadir Pekan ke-${attWeek} berhasil dikirim (Menunggu Approval Dosen)!`
+      );
+      setAttNotes("");
+      await loadData();
+    } finally {
+      setSubmittingAtt(false);
+    }
+  }
+
+  async function handleApproveAttendance(
+    attendanceId: string,
+    approvalStatus: "APPROVED" | "REJECTED"
+  ) {
+    const res = await fetch(`/api/attendance/${attendanceId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ approvalStatus }),
+    });
+    if (res.ok) {
+      showToast(
+        "success",
+        approvalStatus === "APPROVED" ? "Daftar hadir disetujui!" : "Daftar hadir ditolak."
+      );
+      loadData();
+    } else {
+      const d = await res.json();
+      showToast("error", d.error || "Gagal memperbarui approval");
     }
   }
 
@@ -608,6 +709,17 @@ export default function ProjectDetailPage({
               >
                 <Target className="w-4 h-4" />
                 Target Pekanan ({project.course.weeklyTargets?.length || 0})
+              </button>
+              <button
+                onClick={() => setActiveTab("ATTENDANCE")}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer ${
+                  activeTab === "ATTENDANCE"
+                    ? "bg-[#111318] text-white"
+                    : "bg-white border border-slate-200 text-slate-600 hover:text-[#111318]"
+                }`}
+              >
+                <CalendarCheck className="w-4 h-4" />
+                Daftar Hadir ({projectAttendances.length})
               </button>
             </div>
 
@@ -898,6 +1010,235 @@ export default function ProjectDetailPage({
                         </div>
                       </div>
                     ))
+                  )}
+                </div>
+              </div>
+            ) : activeTab === "ATTENDANCE" ? (
+              <div className="space-y-6">
+                {/* Form Daftar Hadir (Ketua mengisi seluruh anggota, atau anggota mengisi sendiri) */}
+                {isAcceptedMember && user.role === "MAHASISWA" && (
+                  <div className="bento-card rounded-3xl p-6 space-y-4">
+                    <div>
+                      <h2 className="text-lg font-extrabold text-[#111318] flex items-center gap-2">
+                        <CalendarCheck className="w-5 h-5 text-[#0B74DE]" />
+                        {project.leaderId === user.id
+                          ? "Isi Daftar Hadir Kelompok (Ketua)"
+                          : "Isi Daftar Hadir Saya"}
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {project.leaderId === user.id
+                          ? "Sebagai Ketua Kelompok, Anda dapat langsung mengisi status kehadiran seluruh anggota kelompok per pekan. Absensi akan diverifikasi (Approve) oleh Dosen."
+                          : "Catat kehadiranmu per pekan. Absensi akan diverifikasi (Approve) oleh Dosen pengampu."}
+                      </p>
+                    </div>
+
+                    <form onSubmit={handleSubmitTeamAttendance} className="space-y-4">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-slate-700">
+                          Pertemuan Pekan Ke-
+                        </label>
+                        <select
+                          value={attWeek}
+                          onChange={(e) => setAttWeek(Number(e.target.value))}
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                        >
+                          {Array.from({ length: project.course.totalWeeks || 8 }, (_, i) => i + 1).map(
+                            (w) => (
+                              <option key={w} value={w}>
+                                Pekan ke-{w}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </div>
+
+                      {project.leaderId === user.id ? (
+                        <div className="space-y-2">
+                          <label className="block text-xs font-bold text-slate-700">
+                            Status Kehadiran Anggota Kelompok
+                          </label>
+                          {project.members
+                            .filter((m) => m.status === "ACCEPTED")
+                            .map((m) => (
+                              <div
+                                key={m.id}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5"
+                              >
+                                <div>
+                                  <div className="text-xs font-extrabold text-[#111318]">
+                                    {m.user.fullName}{" "}
+                                    {m.role === "KETUA" && (
+                                      <span className="ml-1 rounded-full bg-[#D4FF4F] px-2 py-0.5 text-[9px] text-[#111318]">
+                                        KETUA
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500 font-mono">
+                                    NIM: {m.user.identifier}
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  {(["HADIR", "IZIN", "SAKIT"] as const).map((st) => (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      onClick={() =>
+                                        setTeamStatuses((prev) => ({ ...prev, [m.user.id]: st }))
+                                      }
+                                      className={`rounded-full px-3 py-1 text-[11px] font-extrabold cursor-pointer transition-all ${
+                                        (teamStatuses[m.user.id] || "HADIR") === st
+                                          ? st === "HADIR"
+                                            ? "bg-emerald-600 text-white"
+                                            : st === "IZIN"
+                                              ? "bg-amber-500 text-white"
+                                              : "bg-rose-600 text-white"
+                                          : "bg-white border border-slate-200 text-slate-500"
+                                      }`}
+                                    >
+                                      {st}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="mb-1 block text-xs font-bold text-slate-700">
+                            Status Kehadiran
+                          </label>
+                          <select
+                            value={teamStatuses[user.id] || "HADIR"}
+                            onChange={(e) =>
+                              setTeamStatuses((prev) => ({
+                                ...prev,
+                                [user.id]: e.target.value as "HADIR" | "IZIN" | "SAKIT",
+                              }))
+                            }
+                            className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                          >
+                            <option value="HADIR">Hadir</option>
+                            <option value="IZIN">Izin</option>
+                            <option value="SAKIT">Sakit</option>
+                          </select>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-slate-700">
+                          Catatan Kegiatan Pertemuan (Opsional)
+                        </label>
+                        <input
+                          value={attNotes}
+                          onChange={(e) => setAttNotes(e.target.value)}
+                          placeholder="Contoh: Bimbingan progres desain & pembagian modul pekan ini..."
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={submittingAtt}
+                        className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] cursor-pointer disabled:opacity-60"
+                      >
+                        {submittingAtt
+                          ? "Menyimpan..."
+                          : project.leaderId === user.id
+                            ? "Simpan Daftar Hadir Seluruh Anggota"
+                            : "Simpan Daftar Hadir"}
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {/* Riwayat Daftar Hadir Proyek + Tombol Approve Dosen */}
+                <div className="bento-card rounded-3xl p-6 space-y-4">
+                  <h2 className="text-lg font-extrabold text-[#111318]">
+                    Riwayat Daftar Hadir Tim ({projectAttendances.length})
+                  </h2>
+                  {projectAttendances.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-slate-500">
+                      Belum ada daftar hadir yang diisi untuk proyek ini.
+                    </p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-slate-500">
+                            <th className="py-2.5 pr-3">Pekan</th>
+                            <th className="py-2.5 pr-3">Mahasiswa</th>
+                            <th className="py-2.5 pr-3">Kehadiran</th>
+                            <th className="py-2.5 pr-3">Approval Dosen</th>
+                            {isDosenOrAdmin && <th className="py-2.5 text-right">Aksi</th>}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {projectAttendances.map((a) => (
+                            <tr key={a.id} className="hover:bg-slate-50">
+                              <td className="py-3 pr-3 font-extrabold text-[#0B74DE]">
+                                Pekan {a.weekNumber}
+                              </td>
+                              <td className="py-3 pr-3">
+                                <div className="font-bold text-[#111318]">{a.student.fullName}</div>
+                                <div className="text-[10px] text-slate-400 font-mono">
+                                  {a.student.identifier}
+                                </div>
+                              </td>
+                              <td className="py-3 pr-3">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                    a.status === "HADIR"
+                                      ? "bg-emerald-50 text-emerald-700"
+                                      : a.status === "IZIN"
+                                        ? "bg-amber-50 text-amber-700"
+                                        : "bg-rose-50 text-rose-700"
+                                  }`}
+                                >
+                                  {a.status}
+                                </span>
+                              </td>
+                              <td className="py-3 pr-3">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                                    a.approvalStatus === "APPROVED"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : a.approvalStatus === "REJECTED"
+                                        ? "bg-rose-100 text-rose-800"
+                                        : "bg-amber-100 text-amber-800"
+                                  }`}
+                                >
+                                  {a.approvalStatus === "APPROVED"
+                                    ? "Disetujui"
+                                    : a.approvalStatus === "REJECTED"
+                                      ? "Ditolak"
+                                      : "Menunggu"}
+                                </span>
+                              </td>
+                              {isDosenOrAdmin && (
+                                <td className="py-3 text-right">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleApproveAttendance(a.id, "APPROVED")}
+                                      className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                                    >
+                                      <Check className="w-3 h-3" /> Approve
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleApproveAttendance(a.id, "REJECTED")}
+                                      className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                    >
+                                      <X className="w-3 h-3" /> Tolak
+                                    </button>
+                                  </div>
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
               </div>
