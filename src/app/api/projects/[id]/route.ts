@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ProjectStatus, ProjectType, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+
+const updateProjectSchema = z.object({
+  title: z.string().min(4, "Judul proyek minimal 4 karakter").optional(),
+  description: z.string().min(10, "Deskripsi proyek minimal 10 karakter").optional(),
+  type: z.enum(["INDIVIDU", "KELOMPOK"]).optional(),
+  status: z.enum(["ACTIVE", "COMPLETED", "ARCHIVED"]).optional(),
+});
 
 export async function GET(
   _req: Request,
@@ -64,7 +73,6 @@ export async function GET(
     return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
   }
 
-  // Build Resource Vault (all links aggregated across all logbooks)
   const resourceVault = project.logbooks.flatMap((entry) =>
     entry.links.map((link) => ({
       ...link,
@@ -74,5 +82,81 @@ export async function GET(
     }))
   );
 
-  return NextResponse.json({ project, resourceVault });
+  // Build daily activity counts for heatmap
+  const activityByDate: Record<string, number> = {};
+  for (const entry of project.logbooks) {
+    activityByDate[entry.logDate] = (activityByDate[entry.logDate] || 0) + 1;
+  }
+
+  return NextResponse.json({ project, resourceVault, activityByDate });
+}
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const project = await prisma.project.findUnique({ where: { id } });
+  if (!project) {
+    return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
+  }
+
+  if (project.leaderId !== session.userId && session.role !== Role.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Hanya Ketua Kelompok atau Super Admin yang dapat mengubah proyek." },
+      { status: 403 }
+    );
+  }
+
+  const body = await req.json();
+  const parsed = updateProjectSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Data proyek tidak valid" },
+      { status: 400 }
+    );
+  }
+
+  const updated = await prisma.project.update({
+    where: { id },
+    data: {
+      ...(parsed.data.title ? { title: parsed.data.title.trim() } : {}),
+      ...(parsed.data.description ? { description: parsed.data.description.trim() } : {}),
+      ...(parsed.data.type ? { type: parsed.data.type as ProjectType } : {}),
+      ...(parsed.data.status ? { status: parsed.data.status as ProjectStatus } : {}),
+    },
+  });
+
+  return NextResponse.json({ project: updated });
+}
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const project = await prisma.project.findUnique({ where: { id } });
+  if (!project) {
+    return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 });
+  }
+
+  if (project.leaderId !== session.userId && session.role !== Role.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Hanya Ketua Kelompok atau Super Admin yang dapat menghapus proyek." },
+      { status: 403 }
+    );
+  }
+
+  await prisma.project.delete({ where: { id } });
+  return NextResponse.json({ ok: true });
 }

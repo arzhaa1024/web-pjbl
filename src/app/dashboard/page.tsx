@@ -21,9 +21,12 @@ import {
   UserPlus,
   ShieldCheck,
   Sparkles,
+  Bell,
+  MessageSquare,
 } from "lucide-react";
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { StreakFlame } from "@/components/StreakFlame";
+import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { formatDateId } from "@/lib/utils";
 import type { EffectiveStreakStatus } from "@/lib/streak";
 
@@ -124,6 +127,13 @@ export default function DashboardPage() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUserItem[]>([]);
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
+  const [activityByDate, setActivityByDate] = useState<Record<string, number>>({});
+  const [pendingReviews, setPendingReviews] = useState<
+    { id: string; title: string; author: { fullName: string }; project: { id: string; title: string; course: { code: string } } }[]
+  >([]);
+  const [recentFeedback, setRecentFeedback] = useState<
+    { id: string; content: string; author: { fullName: string }; logbook: { title: string; project: { id: string; title: string } } }[]
+  >([]);
 
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -171,11 +181,12 @@ export default function DashboardPage() {
       const meData = await meRes.json();
       setUser(meData.user);
 
-      const [cRes, pRes, aRes, lRes] = await Promise.all([
+      const [cRes, pRes, aRes, lRes, nRes] = await Promise.all([
         fetch("/api/courses"),
         fetch("/api/projects"),
         fetch("/api/attendance"),
         fetch("/api/leaderboard"),
+        fetch("/api/notifications"),
       ]);
 
       if (cRes.ok) {
@@ -189,6 +200,12 @@ export default function DashboardPage() {
       if (pRes.ok) setProjects((await pRes.json()).projects || []);
       if (aRes.ok) setAttendances((await aRes.json()).attendances || []);
       if (lRes.ok) setLeaderboard((await lRes.json()).leaderboard || []);
+      if (nRes.ok) {
+        const nd = await nRes.json();
+        setActivityByDate(nd.activityByDate || {});
+        setPendingReviews(nd.pendingLogbooks || []);
+        setRecentFeedback(nd.recentFeedback || []);
+      }
 
       if (meData.user?.role === "SUPER_ADMIN") {
         const adminRes = await fetch("/api/admin/users");
@@ -517,7 +534,18 @@ export default function DashboardPage() {
             )}
 
             {user.role === "MAHASISWA" && user.streakStatus && (
-              <StreakFlame status={user.streakStatus} longestStreak={user.longestStreak} />
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <StreakFlame status={user.streakStatus} longestStreak={user.longestStreak} />
+                </div>
+                <div className="lg:col-span-5">
+                  <ActivityHeatmap
+                    activityByDate={activityByDate}
+                    title="Aktivitas Logbook Saya"
+                    weeks={12}
+                  />
+                </div>
+              </div>
             )}
 
             {pendingInvites.length > 0 && (
@@ -643,8 +671,67 @@ export default function DashboardPage() {
                 )}
               </div>
 
-              {/* Streak Leaderboard */}
+              {/* Right Sidebar: Notifications/Reviews + Streak Leaderboard */}
               <div className="lg:col-span-4 space-y-4">
+                {(pendingReviews.length > 0 || recentFeedback.length > 0) && (
+                  <div className="bento-card rounded-3xl p-5">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold text-[#111318] flex items-center gap-2">
+                        {user.role === "MAHASISWA" ? (
+                          <>
+                            <MessageSquare className="w-4 h-4 text-[#0B74DE]" />
+                            Feedback Terbaru Dosen
+                          </>
+                        ) : (
+                          <>
+                            <Bell className="w-4 h-4 text-[#0B74DE]" />
+                            Menunggu Review ({pendingReviews.length})
+                          </>
+                        )}
+                      </h2>
+                    </div>
+
+                    <div className="space-y-2">
+                      {user.role === "MAHASISWA"
+                        ? recentFeedback.slice(0, 4).map((fb) => (
+                            <Link
+                              key={fb.id}
+                              href={`/projects/${fb.logbook.project.id}`}
+                              className="block rounded-2xl border border-sky-100 bg-sky-50/60 p-3 hover:border-sky-300 transition-colors"
+                            >
+                              <div className="text-[11px] font-extrabold text-[#0B74DE]">
+                                {fb.author.fullName}
+                              </div>
+                              <div className="mt-0.5 text-xs text-[#111318] line-clamp-2">
+                                &ldquo;{fb.content}&rdquo;
+                              </div>
+                              <div className="mt-1 text-[10px] text-slate-500 truncate">
+                                {fb.logbook.project.title}
+                              </div>
+                            </Link>
+                          ))
+                        : pendingReviews.slice(0, 4).map((pr) => (
+                            <Link
+                              key={pr.id}
+                              href={`/projects/${pr.project.id}`}
+                              className="block rounded-2xl border border-amber-200/70 bg-amber-50/50 p-3 hover:border-amber-400 transition-colors"
+                            >
+                              <div className="flex items-center justify-between text-[10px] font-bold text-amber-800">
+                                <span>{pr.project.course.code}</span>
+                                <span>{pr.author.fullName}</span>
+                              </div>
+                              <div className="mt-0.5 text-xs font-extrabold text-[#111318] line-clamp-1">
+                                {pr.title}
+                              </div>
+                              <div className="text-[10px] text-slate-500 truncate">
+                                {pr.project.title}
+                              </div>
+                            </Link>
+                          ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="bento-card rounded-3xl p-5">
                   <div className="mb-4 flex items-center justify-between">
                     <h2 className="text-base font-extrabold text-[#111318] flex items-center gap-2">
@@ -731,6 +818,13 @@ export default function DashboardPage() {
                       {c._count.projects} proyek
                     </span>
                   </div>
+                  <Link
+                    href={`/courses/${c.id}`}
+                    className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111318] py-2 text-xs font-extrabold text-white hover:bg-[#0B74DE] transition-colors"
+                  >
+                    Monitoring Kelas &amp; Matriks Absensi
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#D4FF4F]" />
+                  </Link>
                 </div>
               </div>
             ))}
@@ -799,6 +893,42 @@ export default function DashboardPage() {
                           <option value="IZIN">Izin</option>
                           <option value="SAKIT">Sakit</option>
                         </select>
+                      </div>
+                    </div>
+
+                    {/* Visual 16-Week Quick Picker Grid */}
+                    <div>
+                      <div className="mb-1.5 text-[11px] font-bold text-slate-500">
+                        Status Minggu 1–16 (klik nomor minggu untuk memilih):
+                      </div>
+                      <div className="grid grid-cols-8 gap-1.5">
+                        {Array.from({ length: 16 }, (_, i) => i + 1).map((w) => {
+                          const existing = attendances.find(
+                            (a) => a.course.id === aCourseId && a.weekNumber === w
+                          );
+                          const isSelected = aWeek === w;
+                          return (
+                            <button
+                              key={w}
+                              type="button"
+                              onClick={() => setAWeek(w)}
+                              className={`h-8 rounded-xl text-[11px] font-extrabold border transition-all cursor-pointer ${
+                                isSelected
+                                  ? "bg-[#111318] text-[#D4FF4F] border-[#111318] scale-105"
+                                  : existing?.status === "HADIR"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : existing?.status === "IZIN"
+                                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                                      : existing?.status === "SAKIT"
+                                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                                        : "bg-[#F4F6F9] text-slate-500 border-slate-200 hover:border-slate-400"
+                              }`}
+                              title={existing ? `Minggu ${w}: ${existing.status}` : `Minggu ${w}: Belum diisi`}
+                            >
+                              {w}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 

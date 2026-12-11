@@ -21,9 +21,12 @@ import {
   BookText,
   Download,
   Sparkles,
+  Pencil,
+  X,
 } from "lucide-react";
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { SmartLinkBadge } from "@/components/SmartLinkBadge";
+import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { detectLinkPlatform, getPlatformMeta } from "@/lib/smart-links";
 import { formatDateId } from "@/lib/utils";
 
@@ -107,9 +110,16 @@ export default function ProjectDetailPage({
   const [user, setUser] = useState<NavbarUser | null>(null);
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [resourceVault, setResourceVault] = useState<LinkItem[]>([]);
+  const [activityByDate, setActivityByDate] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"LOGBOOK" | "VAULT">("LOGBOOK");
   const [vaultFilter, setVaultFilter] = useState<string>("ALL");
+
+  // Edit Project Modal state
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+  const [editType, setEditType] = useState<"INDIVIDU" | "KELOMPOK">("KELOMPOK");
 
   const [title, setTitle] = useState("");
   const [activity, setActivity] = useState("");
@@ -161,7 +171,11 @@ export default function ProjectDetailPage({
       const projData = await projRes.json();
       setProject(projData.project);
       setResourceVault(projData.resourceVault || []);
+      setActivityByDate(projData.activityByDate || {});
       setProgress(projData.project.progressPercent || 0);
+      setEditTitle(projData.project.title);
+      setEditDesc(projData.project.description);
+      setEditType(projData.project.type);
     } finally {
       setLoading(false);
     }
@@ -270,6 +284,68 @@ export default function ProjectDetailPage({
     } else {
       const d = await res.json();
       showToast("error", d.error || "Gagal mengirim komentar");
+    }
+  }
+
+  async function handleUpdateProject(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch(`/api/projects/${projectId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: editTitle,
+        description: editDesc,
+        type: editType,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("error", data.error || "Gagal memperbarui proyek");
+      return;
+    }
+    showToast("success", "Informasi proyek berhasil diperbarui!");
+    setShowEditModal(false);
+    loadData();
+  }
+
+  async function handleDeleteProject() {
+    if (!project) return;
+    if (!confirm(`Hapus proyek "${project.title}" beserta semua logbook dan komentarnya?`)) {
+      return;
+    }
+    const res = await fetch(`/api/projects/${projectId}`, { method: "DELETE" });
+    if (res.ok) {
+      router.push("/dashboard");
+      router.refresh();
+    } else {
+      const d = await res.json();
+      showToast("error", d.error || "Gagal menghapus proyek");
+    }
+  }
+
+  async function handleRemoveMember(memberId: string, name: string) {
+    if (!confirm(`Keluarkan / batalkan undangan ${name} dari proyek ini?`)) return;
+    const res = await fetch(`/api/projects/${projectId}/members/${memberId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      showToast("success", `${name} telah dikeluarkan dari proyek.`);
+      loadData();
+    } else {
+      const d = await res.json();
+      showToast("error", d.error || "Gagal mengeluarkan anggota");
+    }
+  }
+
+  async function handleDeleteLogbook(logbookId: string) {
+    if (!confirm("Hapus entri logbook ini?")) return;
+    const res = await fetch(`/api/logbooks/${logbookId}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast("success", "Entri logbook telah dihapus.");
+      loadData();
+    } else {
+      const d = await res.json();
+      showToast("error", d.error || "Gagal menghapus logbook");
     }
   }
 
@@ -438,6 +514,23 @@ export default function ProjectDetailPage({
               >
                 <Download className="w-3.5 h-3.5" /> Export Logbook (CSV)
               </button>
+              {isLeader && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowEditModal(true)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-white/20 border border-white/30 px-3 py-2 text-xs font-bold text-white hover:bg-white/30 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> Edit
+                  </button>
+                  <button
+                    onClick={handleDeleteProject}
+                    className="inline-flex items-center justify-center gap-1 rounded-full bg-rose-500/25 border border-rose-300/40 px-3 py-2 text-xs font-bold text-white hover:bg-rose-600 cursor-pointer"
+                    title="Hapus Proyek"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -626,29 +719,41 @@ export default function ProjectDetailPage({
                             </h3>
                           </div>
 
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold border ${
-                              entry.reviewStatus === "APPROVED"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : entry.reviewStatus === "NEEDS_REVISION"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                                  : "bg-amber-50 text-amber-700 border-amber-200"
-                            }`}
-                          >
-                            {entry.reviewStatus === "APPROVED" ? (
-                              <>
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Disetujui Dosen
-                              </>
-                            ) : entry.reviewStatus === "NEEDS_REVISION" ? (
-                              <>
-                                <AlertCircle className="w-3.5 h-3.5" /> Perlu Revisi
-                              </>
-                            ) : (
-                              <>
-                                <Clock className="w-3.5 h-3.5" /> Menunggu Review
-                              </>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold border ${
+                                entry.reviewStatus === "APPROVED"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : entry.reviewStatus === "NEEDS_REVISION"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                                    : "bg-amber-50 text-amber-700 border-amber-200"
+                              }`}
+                            >
+                              {entry.reviewStatus === "APPROVED" ? (
+                                <>
+                                  <CheckCircle2 className="w-3.5 h-3.5" /> Disetujui Dosen
+                                </>
+                              ) : entry.reviewStatus === "NEEDS_REVISION" ? (
+                                <>
+                                  <AlertCircle className="w-3.5 h-3.5" /> Perlu Revisi
+                                </>
+                              ) : (
+                                <>
+                                  <Clock className="w-3.5 h-3.5" /> Menunggu Review
+                                </>
+                              )}
+                            </span>
+                            {(entry.author.id === user.id || user.role === "SUPER_ADMIN") && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteLogbook(entry.id)}
+                                className="rounded-full p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                                title="Hapus Logbook"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             )}
-                          </span>
+                          </div>
                         </div>
 
                         <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
@@ -838,25 +943,37 @@ export default function ProjectDetailPage({
                         NIM: {m.user.identifier}
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          m.status === "ACCEPTED"
-                            ? "bg-emerald-50 text-emerald-700"
+                    <div className="flex items-center gap-2">
+                      <div className="flex flex-col items-end gap-1">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            m.status === "ACCEPTED"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : m.status === "PENDING"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-rose-50 text-rose-700"
+                          }`}
+                        >
+                          {m.status === "ACCEPTED"
+                            ? "Aktif"
                             : m.status === "PENDING"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-rose-50 text-rose-700"
-                        }`}
-                      >
-                        {m.status === "ACCEPTED"
-                          ? "Aktif"
-                          : m.status === "PENDING"
-                            ? "Menunggu"
-                            : "Ditolak"}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-orange-500">
-                        <Flame className="w-3 h-3 fill-current" /> {m.user.currentStreak} hari
-                      </span>
+                              ? "Menunggu"
+                              : "Ditolak"}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-orange-500">
+                          <Flame className="w-3 h-3 fill-current" /> {m.user.currentStreak} hari
+                        </span>
+                      </div>
+                      {isLeader && m.role !== "KETUA" && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMember(m.id, m.user.fullName)}
+                          className="rounded-full p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          title="Keluarkan / Batalkan Undangan"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -892,9 +1009,87 @@ export default function ProjectDetailPage({
                 </form>
               )}
             </div>
+
+            <ActivityHeatmap
+              activityByDate={activityByDate}
+              title="Heatmap Logbook Proyek"
+              weeks={10}
+            />
           </div>
         </div>
       </main>
+
+      {/* Edit Project Modal */}
+      <AnimatePresence>
+        {showEditModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/50 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-extrabold text-[#111318]">Edit Informasi Proyek</h3>
+                <button
+                  onClick={() => setShowEditModal(false)}
+                  className="text-slate-400 hover:text-[#111318] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <form onSubmit={handleUpdateProject} className="space-y-3.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(["KELOMPOK", "INDIVIDU"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setEditType(t)}
+                      className={`rounded-2xl border py-2.5 text-xs font-bold cursor-pointer ${
+                        editType === t
+                          ? "border-[#0B74DE] bg-sky-50 text-[#0B74DE]"
+                          : "border-slate-200 bg-white text-slate-500"
+                      }`}
+                    >
+                      {t === "KELOMPOK" ? "Proyek Kelompok" : "Proyek Individu"}
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Judul Proyek</label>
+                  <input
+                    required
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Deskripsi Proyek</label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={editDesc}
+                    onChange={(e) => setEditDesc(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full rounded-full bg-[#D4FF4F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] cursor-pointer"
+                >
+                  Simpan Perubahan
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
