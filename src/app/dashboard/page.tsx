@@ -1355,7 +1355,7 @@ export default function DashboardPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-700">
-                      Tanggal Final PjBL (Batas Streak)
+                      Tanggal Final PjBL
                     </label>
                     <input
                       type="date"
