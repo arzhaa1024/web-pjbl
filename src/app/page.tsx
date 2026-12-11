@@ -37,28 +37,9 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function scrollToLogin(preset?: "ADMIN" | "DOSEN" | "MAHASISWA") {
-    if (preset) fillDemo(preset);
+  function scrollToLogin() {
     const el = document.getElementById("portal-login");
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function fillDemo(preset: "ADMIN" | "DOSEN" | "MAHASISWA") {
-    setMode("LOGIN");
-    setError(null);
-    if (preset === "ADMIN") {
-      setFullName("Super Admin JTIK");
-      setIdentifier("ADMIN-001");
-      setPassword("admin123");
-    } else if (preset === "DOSEN") {
-      setFullName("Dr. Budi Santoso, M.Kom.");
-      setIdentifier("198504122010121001");
-      setPassword("dosen123");
-    } else {
-      setFullName("Arzha Pratama");
-      setIdentifier("47125002");
-      setPassword("mhs123");
-    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -150,13 +131,12 @@ export default function HomePage() {
 
             {/* Pill CTA Row */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => scrollToLogin("MAHASISWA")}
-                className="rounded-full bg-[#064E9B]/55 border border-white/20 px-6 py-3 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md hover:bg-[#064E9B]/75 transition-all cursor-pointer"
+              <a
+                href="#fitur"
+                className="rounded-full bg-[#064E9B]/55 border border-white/20 px-6 py-3 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md hover:bg-[#064E9B]/75 transition-all"
               >
-                Coba Demo
-              </button>
+                Lihat Fitur
+              </a>
 
               <button
                 type="button"
@@ -394,35 +374,26 @@ export default function HomePage() {
                 <strong>Teknik Multimedia dan Komputer</strong>, dan Super Admin jurusan.
               </p>
 
-              {/* Quick Demo Pills */}
-              <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+              {/* Official JTIK Access Highlights */}
+              <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#111318]">
                   <ShieldCheck className="w-4 h-4 text-[#0B74DE]" />
-                  1-Klik Isi Akun Demo:
+                  Ketentuan Akses Resmi JTIK
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("MAHASISWA")}
-                    className="rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-bold text-[#0B74DE] hover:bg-[#0B74DE] hover:text-white transition-colors cursor-pointer"
-                  >
-                    Mahasiswa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("DOSEN")}
-                    className="rounded-xl bg-[#D4FF4F] border border-[#c5f536] px-3 py-2 text-xs font-extrabold text-[#111318] hover:brightness-95 transition-all cursor-pointer"
-                  >
-                    Dosen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("ADMIN")}
-                    className="rounded-xl bg-[#111318] px-3 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    Admin
-                  </button>
-                </div>
+                <ul className="space-y-1.5 text-xs text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0B74DE] shrink-0" />
+                    <span>Dosen masuk menggunakan <strong>Nama Lengkap &amp; NIP</strong>.</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0B74DE] shrink-0" />
+                    <span>Mahasiswa masuk menggunakan <strong>Nama Lengkap &amp; NIM</strong>.</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0B74DE] shrink-0" />
+                    <span>Belum punya akun? Klik tab <strong>Daftar Baru</strong> di samping.</span>
+                  </li>
+                </ul>
               </div>
             </div>
 
