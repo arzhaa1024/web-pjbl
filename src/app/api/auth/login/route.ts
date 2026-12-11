@@ -6,7 +6,6 @@ import { createSessionToken, setSessionCookie } from "@/lib/auth";
 import { getEffectiveStreakStatus } from "@/lib/streak";
 
 const loginSchema = z.object({
-  fullName: z.string().min(2, "Nama lengkap wajib diisi"),
   identifier: z.string().min(3, "NIP / NIM wajib diisi"),
   password: z.string().min(4, "Password wajib diisi"),
   phone: z.string().optional(),
@@ -23,9 +22,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const { fullName, identifier, password, phone } = parsed.data;
+    const { identifier, password, phone } = parsed.data;
     const cleanIdentifier = identifier.trim();
-    const cleanFullName = fullName.trim().toLowerCase();
     const cleanPhone = phone?.trim() || "";
 
     const user = await prisma.user.findUnique({
@@ -35,13 +33,6 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json(
         { error: "NIP / NIM tidak ditemukan. Pastikan data sudah terdaftar." },
-        { status: 401 }
-      );
-    }
-
-    if (user.fullName.trim().toLowerCase() !== cleanFullName) {
-      return NextResponse.json(
-        { error: "Nama lengkap tidak sesuai dengan NIP / NIM yang dimasukkan." },
         { status: 401 }
       );
     }

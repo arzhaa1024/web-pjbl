@@ -36,12 +36,12 @@ export const DICT = {
     bentoFlexSub: "Fleksibel (8–16+ Pekan) & CSV",
     bentoFlexBadge: "Fleksibel",
     // Auth Portal
-    authTitle: "Masuk dengan Nama Lengkap & NIP / NIM",
+    authTitle: "Masuk dengan NIP / NIM & Password",
     authSubtitle:
       "Khusus Dosen, Mahasiswa Prodi Teknik Komputer dan Jaringan serta Teknik Multimedia dan Jaringan, dan Super Admin jurusan.",
     authRulesTitle: "Ketentuan Akses Resmi JTIK",
-    authRule1: "Dosen masuk menggunakan Nama Lengkap & NIP.",
-    authRule2: "Mahasiswa masuk menggunakan Nama Lengkap & NIM.",
+    authRule1: "Dosen masuk menggunakan NIP & Password.",
+    authRule2: "Mahasiswa masuk menggunakan NIM & Password.",
     authRule3: "Belum punya akun? Klik tab Daftar Baru di samping.",
     tabLogin: "Masuk Akun",
     tabRegister: "Daftar Baru",
@@ -107,12 +107,12 @@ export const DICT = {
     bentoFlexSub: "Flexible (8–16+ Weeks) & CSV",
     bentoFlexBadge: "Flexible",
     // Auth Portal
-    authTitle: "Sign in with Full Name & NIP / NIM",
+    authTitle: "Sign in with NIP / NIM & Password",
     authSubtitle:
       "Exclusively for Lecturers, Students of Computer & Network Engineering and Multimedia & Network Engineering, and Department Super Admin.",
     authRulesTitle: "Official JTIK Access Guidelines",
-    authRule1: "Lecturers sign in using Full Name & NIP.",
-    authRule2: "Students sign in using Full Name & NIM.",
+    authRule1: "Lecturers sign in using NIP & Password.",
+    authRule2: "Students sign in using NIM & Password.",
     authRule3: "New here? Switch to the Register tab on the right.",
     tabLogin: "Sign In",
     tabRegister: "Register",

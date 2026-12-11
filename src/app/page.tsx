@@ -61,7 +61,7 @@ export default function HomePage() {
       const endpoint = mode === "LOGIN" ? "/api/auth/login" : "/api/auth/register";
       const payload =
         mode === "LOGIN"
-          ? { fullName, identifier, password }
+          ? { identifier, password }
           : { fullName, identifier, role, password, phone, department };
 
       const res = await fetch(endpoint, {
@@ -395,31 +395,33 @@ export default function HomePage() {
                     )}
                   </AnimatePresence>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                        Nama Lengkap
-                      </label>
-                      <div className="relative">
-                        <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <input
-                          type="text"
-                          required
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Arzha Pratama"
-                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
-                        />
+                  <div className={mode === "REGISTER" ? "grid grid-cols-1 gap-4 sm:grid-cols-2" : ""}>
+                    {mode === "REGISTER" && (
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          {t("labelFullName")}
+                        </label>
+                        <div className="relative">
+                          <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                          <input
+                            type="text"
+                            required
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            placeholder="Arzha Pratama"
+                            className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
+                          />
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <div>
                       <label className="mb-1.5 block text-xs font-bold text-slate-700">
                         {mode === "REGISTER"
                           ? role === "DOSEN"
-                            ? "NIP Dosen"
-                            : "NIM Mahasiswa"
-                          : "NIP / NIM / ID Admin"}
+                            ? t("labelNip")
+                            : t("labelNim")
+                          : t("labelIdAll")}
                       </label>
                       <div className="relative">
                         <IdCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
