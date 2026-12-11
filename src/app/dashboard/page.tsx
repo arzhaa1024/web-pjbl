@@ -23,6 +23,8 @@ import {
   Sparkles,
   Bell,
   MessageSquare,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Navbar, type NavbarUser } from "@/components/Navbar";
 import { StreakFlame } from "@/components/StreakFlame";
@@ -176,6 +178,7 @@ export default function DashboardPage() {
   const [uRole, setURole] = useState<"DOSEN" | "MAHASISWA" | "SUPER_ADMIN">("MAHASISWA");
   const [uDept, setUDept] = useState<string>(STUDY_PROGRAMS[0]);
   const [uPass, setUPass] = useState("");
+  const [showAdminPass, setShowAdminPass] = useState(false);
 
   function showToast(type: "success" | "error", message: string) {
     setToast({ type, message });
@@ -1490,13 +1493,23 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">Password</label>
-                  <input
-                    required
-                    type="password"
-                    value={uPass}
-                    onChange={(e) => setUPass(e.target.value)}
-                    className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318]"
-                  />
+                  <div className="relative">
+                    <input
+                      required
+                      type={showAdminPass ? "text" : "password"}
+                      value={uPass}
+                      onChange={(e) => setUPass(e.target.value)}
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 pr-11 py-2.5 text-sm text-[#111318]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAdminPass((prev) => !prev)}
+                      aria-label={showAdminPass ? "Sembunyikan password" : "Tampilkan password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-[#111318] cursor-pointer"
+                    >
+                      {showAdminPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="submit"

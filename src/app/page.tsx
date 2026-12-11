@@ -21,6 +21,8 @@ import {
   PieChart,
   TrendingUp,
   Monitor,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { BrandMark } from "@/components/Navbar";
 import { HeroCarousel3D } from "@/components/HeroCarousel3D";
@@ -35,6 +37,7 @@ export default function HomePage() {
   const [fullName, setFullName] = useState("");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [department, setDepartment] = useState<string>(STUDY_PROGRAMS[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -461,13 +464,22 @@ export default function HomePage() {
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Masukkan password..."
-                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
+                        className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] py-3 pl-10 pr-11 text-sm text-[#111318] placeholder:text-slate-400 focus:border-[#0B74DE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B74DE]/15"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                        title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#111318] transition-colors cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
 
