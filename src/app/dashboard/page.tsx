@@ -336,7 +336,7 @@ export default function DashboardPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        courseId: aCourseId,
+        courseId: effectiveAttendanceCourseId || aCourseId,
         weekNumber: Number(aWeek),
         status: aStatus,
         notes: aNotes,
@@ -439,7 +439,19 @@ export default function DashboardPage() {
         )
       : projects;
 
-  const selectedAttendanceCourse = courses.find((c) => c.id === aCourseId);
+  const enrolledCourseIds = new Set(activeProjects.map((p) => p.course.id));
+  const attendanceCourses =
+    user.role === "MAHASISWA"
+      ? courses.filter((c) => enrolledCourseIds.has(c.id))
+      : courses;
+
+  const effectiveAttendanceCourseId = attendanceCourses.some((c) => c.id === aCourseId)
+    ? aCourseId
+    : attendanceCourses[0]?.id || "";
+
+  const selectedAttendanceCourse = attendanceCourses.find(
+    (c) => c.id === effectiveAttendanceCourseId
+  );
   const attendanceTotalWeeks = selectedAttendanceCourse?.totalWeeks || 8;
   const todayJakarta = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -954,13 +966,34 @@ export default function DashboardPage() {
                   <p className="text-xs text-slate-500 mb-5">
                     Catat kehadiranmu sesuai jadwal mata kuliah PjBL setiap minggunya.
                   </p>
+
+                  {attendanceCourses.length === 0 ? (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-center space-y-3">
+                      <CalendarCheck className="mx-auto w-9 h-9 text-amber-600" />
+                      <div className="text-sm font-extrabold text-[#111318]">
+                        Daftarkan Proyek PjBL Terlebih Dahulu
+                      </div>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        Mahasiswa hanya dapat mengisi daftar hadir setelah mendaftarkan atau
+                        bergabung ke dalam proyek PjBL pada mata kuliah terkait.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowProjectModal(true)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#D4FF4F] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#111318] hover:bg-[#c5f536] cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Daftar Judul PjBL
+                      </button>
+                    </div>
+                  ) : (
                   <form onSubmit={handleSubmitAttendance} className="space-y-4">
                     <div>
                       <label className="mb-1.5 block text-xs font-bold text-slate-700">
                         Mata Kuliah PjBL
                       </label>
                       <select
-                        value={aCourseId}
+                        value={effectiveAttendanceCourseId}
                         onChange={(e) => {
                           setACourseId(e.target.value);
                           setAWeek(1);
@@ -968,7 +1001,7 @@ export default function DashboardPage() {
                         required
                         className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#0B74DE] focus:bg-white focus:outline-none"
                       >
-                        {courses.map((c) => (
+                        {attendanceCourses.map((c) => (
                           <option key={c.id} value={c.id}>
                             Kelas {c.code} — {c.name} ({c.dosen.fullName} • {c.totalWeeks} pekan)
                           </option>
@@ -1018,7 +1051,7 @@ export default function DashboardPage() {
                       <div className="grid grid-cols-8 gap-1.5">
                         {Array.from({ length: attendanceTotalWeeks }, (_, i) => i + 1).map((w) => {
                           const existing = attendances.find(
-                            (a) => a.course.id === aCourseId && a.weekNumber === w
+                            (a) => a.course.id === effectiveAttendanceCourseId && a.weekNumber === w
                           );
                           const isSelected = aWeek === w;
                           return (
@@ -1066,6 +1099,7 @@ export default function DashboardPage() {
                       Simpan Daftar Hadir
                     </button>
                   </form>
+                  )}
                 </div>
               </div>
             )}

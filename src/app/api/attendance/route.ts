@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { AttendanceStatus, Role } from "@prisma/client";
+import { AttendanceStatus, InviteStatus, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
@@ -75,6 +75,25 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: `Mata kuliah ini hanya berlangsung ${course.totalWeeks} pekan.` },
       { status: 400 }
+    );
+  }
+
+  // Pastikan mahasiswa sudah mendaftar / bergabung dalam proyek PjBL pada mata kuliah ini
+  const hasProjectInCourse = await prisma.projectMember.findFirst({
+    where: {
+      userId: session.userId,
+      status: InviteStatus.ACCEPTED,
+      project: { courseId },
+    },
+  });
+
+  if (!hasProjectInCourse) {
+    return NextResponse.json(
+      {
+        error:
+          "Anda harus mendaftarkan atau bergabung dalam proyek PjBL pada mata kuliah ini terlebih dahulu sebelum mengisi daftar hadir.",
+      },
+      { status: 403 }
     );
   }
 
