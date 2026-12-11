@@ -4,25 +4,38 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminPassword = process.env.SUPER_ADMIN_PASSWORD || "AdminJTIK#2026";
+  const adminFullName = "Admin";
+  const adminIdentifier = "ADMINPJBL";
+  const adminPassword = process.env.SUPER_ADMIN_PASSWORD || "AdminPJBLPro25";
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
+  // Hapus akun default lama jika ada agar hanya ada 1 akun Super Admin
+  await prisma.user.deleteMany({
+    where: {
+      identifier: { in: ["ADMIN-JTIK", "ADMIN-001"] },
+    },
+  });
+
   const admin = await prisma.user.upsert({
-    where: { identifier: "ADMIN-JTIK" },
-    update: {},
+    where: { identifier: adminIdentifier },
+    update: {
+      fullName: adminFullName,
+      passwordHash,
+      role: Role.SUPER_ADMIN,
+      department: "Jurusan Teknik Informatika dan Komputer",
+    },
     create: {
-      fullName: "Super Admin JTIK",
-      identifier: "ADMIN-JTIK",
+      fullName: adminFullName,
+      identifier: adminIdentifier,
       role: Role.SUPER_ADMIN,
       passwordHash,
       department: "Jurusan Teknik Informatika dan Komputer",
     },
   });
 
-  console.log("Akun Super Admin JTIK siap (mode produksi tanpa data dummy):");
+  console.log("Akun Super Admin berhasil diperbarui:");
   console.log(`- Nama Lengkap : ${admin.fullName}`);
   console.log(`- ID Admin     : ${admin.identifier}`);
-  console.log(`- Password     : ${adminPassword}`);
 }
 
 main()
